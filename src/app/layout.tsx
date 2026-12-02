@@ -6,6 +6,7 @@ import '@fontsource/plus-jakarta-sans/800.css';
 import '@fontsource-variable/source-serif-4';
 import '@fontsource-variable/manrope';
 import '@fontsource-variable/dm-sans';
+import '@fontsource-variable/nunito-sans';
 import '@fontsource/ibm-plex-sans/400.css';
 import '@fontsource/ibm-plex-sans/500.css';
 import '@fontsource/ibm-plex-sans/600.css';

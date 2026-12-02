@@ -1,8 +1,8 @@
 'use client';
 
 import { useActionState, useMemo, useState } from 'react';
-import { CircleAlert, CircleCheck, Save, RotateCcw, Check } from 'lucide-react';
-import { presets, fontPairs, resolvePalette, defaultTheme, type ThemeSettings } from '@/lib/theme';
+import { CircleAlert, CircleCheck, Save, RotateCcw, Check, Sparkles } from 'lucide-react';
+import { presets, fontPairs, resolvePalette, defaultTheme, looks, type ThemeSettings } from '@/lib/theme';
 import { submitWith } from '@/lib/use-submit';
 import type { ActionState } from '@/app/admin/actions';
 
@@ -31,6 +31,31 @@ export default function ThemeEditor({ initial, action }: Props) {
       <div className="theme-main">
         {state.error && <div className="a-alert a-alert-error" role="alert"><CircleAlert />{state.error}</div>}
         {state.ok && state.message && <div className="a-alert a-alert-ok" role="status"><CircleCheck />{state.message}</div>}
+
+        <section className="a-card"><div className="a-card-head"><h2><Sparkles size={17} style={{ verticalAlign: '-3px', marginRight: 6, color: 'var(--a-accent)' }} />Quick looks</h2><span className="muted" style={{ fontSize: '0.82rem' }}>One click sets everything below. You can still fine-tune afterwards.</span></div>
+          <div className="a-card-body">
+            <div className="look-grid" role="radiogroup" aria-label="Quick looks">
+              {looks.map((l) => {
+                const lp = presets[l.theme.preset];
+                const on = (Object.keys(l.theme) as (keyof typeof l.theme)[]).every((k) => t[k] === l.theme[k]);
+                const lf = fontPairs[l.theme.fonts];
+                const lightish = l.theme.surfaces === 'light';
+                return (
+                  <button type="button" key={l.id} role="radio" aria-checked={on} className={`look${on ? ' on' : ''}`} onClick={() => setT((p) => ({ ...p, ...l.theme }))}>
+                    <span className="look-art" style={{ background: l.theme.heroTone === 'dark' ? lp.d900 : `linear-gradient(180deg, ${lp.a50}, #fff)`, borderRadius: l.theme.radius === 'soft' ? 14 : l.theme.radius === 'sharp' ? 4 : 9 }}>
+                      <span style={{ fontFamily: lf.display, fontWeight: 800, fontSize: 15, color: l.theme.heroTone === 'dark' ? '#fff' : lp.d900, lineHeight: 1.1 }}>Paid <span style={{ color: l.theme.heroTone === 'dark' ? lp.a400 : lp.a600 }}>faster</span></span>
+                      <span className="look-btn" style={{ background: lp.a500, borderRadius: l.theme.buttons === 'pill' ? 99 : l.theme.buttons === 'square' ? 3 : 6 }} />
+                      <span className="look-card" style={{ borderRadius: l.theme.radius === 'soft' ? 10 : l.theme.radius === 'sharp' ? 3 : 6 }} />
+                      <span className="look-band" style={{ background: lightish ? lp.a50 : lp.d950 }} />
+                    </span>
+                    <b>{l.name}{on && <Check size={15} />}</b>
+                    <small>{l.description}</small>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </section>
 
         <section className="a-card"><div className="a-card-head"><h2>Color theme</h2></div>
           <div className="a-card-body">
@@ -77,6 +102,13 @@ export default function ThemeEditor({ initial, action }: Props) {
                 <div className="seg-ctl">
                   {(['dark', 'light'] as const).map((v) => <button type="button" key={v} className={t.heroTone === v ? 'on' : ''} onClick={() => set('heroTone', v)} disabled={t.heroLayout === 'image'}>{v === 'dark' ? 'Dark' : 'Light'}</button>)}
                 </div>
+              </div>
+              <div className="a-field"><span className="a-label">Sections style</span>
+                <div className="seg-ctl">
+                  <button type="button" className={t.surfaces === 'contrast' ? 'on' : ''} onClick={() => set('surfaces', 'contrast')}>Dark accents</button>
+                  <button type="button" className={t.surfaces === 'light' ? 'on' : ''} onClick={() => set('surfaces', 'light')}>All light &amp; airy</button>
+                </div>
+                <div className="help">"All light" turns the dark bands (process, page headers, call-to-action, footer) light.</div>
               </div>
               <div className="a-field"><span className="a-label">Top info bar (phone, email, hours)</span>
                 <label className="a-switch"><input type="checkbox" checked={t.showTopbar} onChange={(e) => set('showTopbar', e.target.checked)} />{t.showTopbar ? 'Shown' : 'Hidden'}</label>
@@ -132,7 +164,8 @@ export default function ThemeEditor({ initial, action }: Props) {
               </div>
             ))}
           </div>
-          <div className="tp-foot" style={{ background: pal.d950 }} />
+          <div className="tp-band" style={{ background: t.surfaces === 'light' ? pal.a50 : pal.d900 }}><span style={{ background: t.surfaces === 'light' ? pal.d900 : '#fff' }} /><span style={{ background: pal.a500, borderRadius: br }} /></div>
+          <div className="tp-foot" style={{ background: t.surfaces === 'light' ? '#f1f4f8' : pal.d950, borderTop: t.surfaces === 'light' ? '1px solid var(--a-line)' : 0 }} />
         </div>
         <p className="help" style={{ marginTop: 10 }}>Changes apply to the whole public website after you save. The admin panel keeps its own colors.</p>
       </aside>
