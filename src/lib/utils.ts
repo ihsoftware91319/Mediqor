@@ -10,7 +10,8 @@ export function slugify(input: string): string {
 }
 
 export function siteUrl(path = ''): string {
-  const base = (process.env.SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
+  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
+  const base = (process.env.SITE_URL || (vercel ? `https://${vercel}` : 'http://localhost:3000')).replace(/\/$/, '');
   return `${base}${path}`;
 }
 

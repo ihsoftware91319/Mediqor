@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { UploadCloud } from 'lucide-react';
+import { shrinkImage } from '@/lib/shrink-image';
 
 export default function MediaUploader() {
   const [drag, setDrag] = useState(false);
@@ -17,9 +18,9 @@ export default function MediaUploader() {
     for (const file of list) {
       setStatus(`Uploading ${done + 1} of ${list.length}…`);
       const fd = new FormData();
-      fd.append('file', file);
+      fd.append('file', await shrinkImage(file));
       const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });
-      if (!res.ok) errors.push(`${file.name}: ${(await res.json().catch(() => ({}))).error || 'failed'}`);
+      if (!res.ok) errors.push(`${file.name}: ${(await res.json().catch(() => ({}))).error || (res.status === 413 ? 'file too large' : 'failed')}`);
       done++;
     }
     setStatus(errors.length ? errors.join(' · ') : `${done} file${done === 1 ? '' : 's'} uploaded.`);
