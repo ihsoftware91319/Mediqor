@@ -1,0 +1,11 @@
+node_modules
+.next
+out
+uploads
+private
+.env
+.env.local
+*.log
+next-env.d.ts
+*.tsbuildinfo
+backups

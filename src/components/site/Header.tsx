@@ -1,0 +1,94 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { Menu, X, Phone, Mail, Clock, ShieldCheck, ArrowRight, ChevronDown } from 'lucide-react';
+import { telHref } from '@/lib/utils';
+
+type NavService = { slug: string; title: string; summary: string; icon: React.ReactNode };
+
+export default function Header({
+  logo, phone, email, hours, services, showTopbar = true, hasCases = false,
+}: { logo: React.ReactNode; phone: string; email: string; hours: string; services: NavService[]; showTopbar?: boolean; hasCases?: boolean }) {
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const pathname = usePathname();
+
+  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  useEffect(() => {
+    document.body.style.overflow = open ? 'hidden' : '';
+    return () => { document.body.style.overflow = ''; };
+  }, [open]);
+
+  const is = (p: string) => (pathname === p || pathname.startsWith(p + '/') ? 'active' : undefined);
+
+  return (
+    <>
+      {showTopbar && <div className="topbar">
+        <div className="container">
+          <div className="topbar-items">
+            {phone && <a href={telHref(phone)}><Phone />{phone}</a>}
+            {email && <a href={`mailto:${email}`} className="hide-sm"><Mail />{email}</a>}
+            {hours && <span className="hide-sm"><Clock />{hours}</span>}
+          </div>
+          <span className="hipaa hide-sm"><ShieldCheck />HIPAA-compliant operations</span>
+        </div>
+      </div>}
+      <header className={`header${scrolled ? ' scrolled' : ''}`}>
+        <div className="container">
+          {logo}
+          <nav className="nav" aria-label="Main">
+            <div className="nav-item">
+              <button type="button" aria-haspopup="true">Services <ChevronDown /></button>
+              <div className="mega">
+                {services.slice(0, 10).map((s) => (
+                  <Link key={s.slug} href={`/services/${s.slug}`}>
+                    <span className="icon-box">{s.icon}</span>
+                    <span><b>{s.title}</b><small>{s.summary}</small></span>
+                  </Link>
+                ))}
+                <div className="mega-foot">
+                  <span>Not sure what you need? We will review your revenue cycle for free.</span>
+                  <Link href="/services">All services <ArrowRight size={16} /></Link>
+                </div>
+              </div>
+            </div>
+            <Link href="/specialties" className={is('/specialties')}>Specialties</Link>
+            {hasCases && <Link href="/case-studies" className={is('/case-studies')}>Results</Link>}
+            <Link href="/about" className={is('/about')}>About</Link>
+            <Link href="/blog" className={is('/blog')}>Insights</Link>
+            <Link href="/careers" className={is('/careers')}>Careers</Link>
+            <Link href="/contact" className={is('/contact')}>Contact</Link>
+          </nav>
+          <div className="header-cta">
+            {phone && <a href={telHref(phone)} className="btn btn-outline"><Phone />Call us</a>}
+            <Link href="/contact?type=audit" className="btn btn-primary">Free Revenue Audit <ArrowRight /></Link>
+            <button className="menu-toggle" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} onClick={() => setOpen(!open)}>
+              {open ? <X /> : <Menu />}
+            </button>
+          </div>
+        </div>
+        <div className={`mobile-nav${open ? ' open' : ''}`} aria-hidden={!open}>
+          <Link href="/services">Services</Link>
+          <div className="sub">
+            {services.slice(0, 8).map((s) => <Link key={s.slug} href={`/services/${s.slug}`}>{s.title}</Link>)}
+          </div>
+          <Link href="/specialties">Specialties</Link>
+          {hasCases && <Link href="/case-studies">Case studies</Link>}
+          <Link href="/about">About us</Link>
+          <Link href="/blog">Insights</Link>
+          <Link href="/careers">Careers</Link>
+          <Link href="/contact">Contact</Link>
+          <Link href="/contact?type=audit" className="btn btn-primary btn-block btn-lg">Get a Free Revenue Audit</Link>
+        </div>
+      </header>
+    </>
+  );
+}
