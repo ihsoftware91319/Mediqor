@@ -17,7 +17,7 @@ export default async function Dashboard() {
     prisma.post.count({ where: { published: true } }),
     prisma.service.count({ where: { published: true } }),
     prisma.lead.findMany({ orderBy: { createdAt: 'desc' }, take: 6 }),
-    prisma.application.findMany({ orderBy: { createdAt: 'desc' }, take: 5 }),
+    prisma.application.findMany({ orderBy: { createdAt: 'desc' }, take: 5, omit: { resumeData: true } }),
   ]);
 
   return (

@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import bcrypt from 'bcryptjs';
 import { prisma } from './db';
+import { siteUrl } from './utils';
 import { SESSION_COOKIE, SESSION_MAX_AGE, signSession, verifySession, type SessionPayload } from './session';
 
 export async function hashPassword(pw: string) {
@@ -19,7 +20,7 @@ export async function startSession(user: { id: string; email: string; name: stri
   jar.set(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production' && (process.env.SITE_URL || '').startsWith('https'),
+    secure: process.env.NODE_ENV === 'production' && siteUrl().startsWith('https'),
     path: '/',
     maxAge: SESSION_MAX_AGE,
   });

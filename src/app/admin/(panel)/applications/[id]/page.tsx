@@ -9,7 +9,7 @@ import { deleteApplication, updateApplication } from '../../../actions';
 export const metadata = { title: 'Application' };
 
 export default async function ApplicationPage({ params }: { params: Promise<{ id: string }> }) {
-  const a = await prisma.application.findUnique({ where: { id: (await params).id } });
+  const a = await prisma.application.findUnique({ where: { id: (await params).id }, omit: { resumeData: true } });
   if (!a) notFound();
   return (
     <>
@@ -20,7 +20,7 @@ export default async function ApplicationPage({ params }: { params: Promise<{ id
           <p>{a.jobTitle} · <span className={`pill pill-${a.status.toLowerCase()}`}>{a.status.toLowerCase()}</span></p>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          {a.resumeFile && <a href={`/api/admin/resume/${a.id}`} target="_blank" rel="noopener" className="a-btn a-btn-primary"><FileDown />Open resume</a>}
+          {(a.resumeFile || a.resumeName) && <a href={`/api/admin/resume/${a.id}`} target="_blank" rel="noopener" className="a-btn a-btn-primary"><FileDown />Open resume</a>}
           <a href={`mailto:${a.email}`} className="a-btn"><Mail />Email</a>
           <a href={telHref(a.phone)} className="a-btn"><Phone />Call</a>
           <ConfirmButton action={deleteApplication.bind(null, a.id)} confirmText="Delete this application and the resume file?" />

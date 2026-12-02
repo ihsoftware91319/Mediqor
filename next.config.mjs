@@ -29,11 +29,13 @@ const securityHeaders = [
 ];
 
 const nextConfig = {
-  output: 'standalone',
+  // Docker uses the standalone server; Vercel builds its own output.
+  output: process.env.VERCEL ? undefined : 'standalone',
   poweredByHeader: false,
   images: {
     formats: ['image/avif', 'image/webp'],
     localPatterns: [{ pathname: '/uploads/**' }, { pathname: '/images/**' }],
+    remotePatterns: [{ protocol: 'https', hostname: '*.public.blob.vercel-storage.com' }],
   },
   experimental: {
     serverActions: { bodySizeLimit: '12mb' },

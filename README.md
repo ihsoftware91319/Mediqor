@@ -47,6 +47,29 @@ A fast, production-ready website for a medical billing / revenue cycle managemen
 
 ---
 
+## Deploy on Vercel (quick prototype)
+
+Vercel is the fastest way to get a live link. Images are stored in **Vercel Blob** and the database is **Neon Postgres**; both are added from the Vercel dashboard in a few clicks. (Vercel's free Hobby plan is for non-commercial use; a live company website needs the Pro plan, or use the VPS setup below.)
+
+1. **Import the project:** go to [vercel.com/new](https://vercel.com/new), sign in with GitHub and import the `Mediqor` repository. Framework is detected as Next.js; leave the build settings as they are.
+2. **Before clicking Deploy, add Environment Variables:**
+   | Name | Value |
+   |---|---|
+   | `AUTH_SECRET` | a long random string (at least 32 characters) |
+   | `ADMIN_EMAIL` | your admin email |
+   | `ADMIN_PASSWORD` | a strong password (10+ characters) |
+3. Click **Deploy**. The first deploy stops with *"DATABASE_URL is not set"* — that's expected, because the database isn't connected yet.
+4. **Add the database:** Project → **Storage** → **Create Database** → **Neon (Postgres)** → connect it to the project (all environments). This adds `DATABASE_URL` and `DATABASE_URL_UNPOOLED` automatically.
+5. **Add image storage:** Project → **Storage** → **Create** → **Blob** → connect it to the project. This adds `BLOB_READ_WRITE_TOKEN`.
+6. **Redeploy:** Project → **Deployments** → ⋯ on the latest → **Redeploy**. During the build, database tables are created and the first admin account and starter content are added.
+7. Open your `*.vercel.app` link, then `/admin` to sign in.
+
+Optional: set `SITE_URL` to your custom domain once you add one (Project → Settings → Domains), and the `SMTP_*` / `NOTIFY_EMAIL` variables for email notifications.
+
+On Vercel, job-applicant resumes are stored privately in the database (max 4 MB), and large images are resized in the browser before upload.
+
+---
+
 ## Deploy on a VPS (Ubuntu 22.04/24.04)
 
 **Requirements:** a VPS with at least 2 GB RAM, a domain name, and SSH access.

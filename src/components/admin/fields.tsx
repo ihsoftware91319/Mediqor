@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import { marked } from 'marked';
 import { Upload, X, Bold, Italic, Heading2, Heading3, List, ListOrdered, Link2, Quote, Eye, Pencil, Plus, Trash2, ArrowUp, ArrowDown, ImagePlus } from 'lucide-react';
 import { iconMap } from '@/lib/icons';
+import { shrinkImage } from '@/lib/shrink-image';
 
 /* ---------------- Image upload ---------------- */
 export function ImageField({ name, defaultValue }: { name: string; defaultValue?: string | null }) {
@@ -16,7 +17,7 @@ export function ImageField({ name, defaultValue }: { name: string; defaultValue?
     setBusy(true);
     setError('');
     const fd = new FormData();
-    fd.append('file', file);
+    fd.append('file', await shrinkImage(file));
     try {
       const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });
       const json = await res.json();

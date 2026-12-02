@@ -17,7 +17,7 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
     ...(q ? { OR: ['name', 'email', 'jobTitle', 'phone'].map((f) => ({ [f]: { contains: q, mode: 'insensitive' } })) } : {}),
   };
   const [rows, grouped] = await Promise.all([
-    prisma.application.findMany({ where, orderBy: { createdAt: 'desc' }, take: 200 }),
+    prisma.application.findMany({ where, orderBy: { createdAt: 'desc' }, take: 200, omit: { resumeData: true } }),
     prisma.application.groupBy({ by: ['status'], _count: true }),
   ]);
   const counts = Object.fromEntries(grouped.map((g) => [g.status, g._count]));
@@ -56,7 +56,7 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
                     <td className="muted tabular" style={{ whiteSpace: 'nowrap' }}>{formatDateTime(a.createdAt)}</td>
                     <td><span className={`pill pill-${a.status.toLowerCase()}`}>{a.status.toLowerCase()}</span></td>
                     <td className="actions">
-                      {a.resumeFile && <a href={`/api/admin/resume/${a.id}`} target="_blank" rel="noopener" className="a-btn a-btn-sm">Resume</a>}
+                      {(a.resumeFile || a.resumeName) && <a href={`/api/admin/resume/${a.id}`} target="_blank" rel="noopener" className="a-btn a-btn-sm">Resume</a>}
                       <Link href={`/admin/applications/${a.id}`} className="a-btn a-btn-sm">Open</Link>
                     </td>
                   </tr>

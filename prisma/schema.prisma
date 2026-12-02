@@ -193,6 +193,9 @@ model Application {
   coverLetter String            @default("")
   resumeFile  String?
   resumeName  String?
+  /// Resume stored in the database (used on Vercel, where the disk is temporary)
+  resumeData  Bytes?
+  resumeMime  String?
   status      ApplicationStatus @default(NEW)
   notes       String            @default("")
   createdAt   DateTime          @default(now())

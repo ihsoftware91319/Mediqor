@@ -49,7 +49,7 @@ export default function ApplicationForm({ jobId }: { jobId?: string }) {
           <input id="a-linkedin" name="linkedin" type="url" placeholder="https://linkedin.com/in/…" />
         </div>
         <div className={g('resume', true)}>
-          <label htmlFor="a-resume">Resume / CV * <span className="muted" style={{ fontWeight: 400 }}>(PDF or Word, max 5 MB)</span></label>
+          <label htmlFor="a-resume">Resume / CV * <span className="muted" style={{ fontWeight: 400 }}>(PDF or Word, max 4 MB)</span></label>
           <div className="file-input">
             <input id="a-resume" name="resume" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
           </div>

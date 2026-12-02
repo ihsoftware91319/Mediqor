@@ -95,7 +95,7 @@ export async function submitApplication(_prev: FormState, formData: FormData): P
   const d = parsed.data;
   const job = d.jobId ? await prisma.job.findUnique({ where: { id: d.jobId } }) : null;
 
-  let saved: { stored: string; original: string };
+  let saved: Awaited<ReturnType<typeof saveResume>>;
   try {
     saved = await saveResume(resume);
   } catch (e) {
@@ -107,7 +107,7 @@ export async function submitApplication(_prev: FormState, formData: FormData): P
       jobId: job?.id ?? null,
       jobTitle: job?.title ?? 'General application',
       name: d.name, email: d.email, phone: d.phone, linkedin: d.linkedin || null, coverLetter: d.coverLetter,
-      resumeFile: saved.stored, resumeName: saved.original,
+      resumeFile: saved.stored, resumeName: saved.original, resumeData: saved.data ? new Uint8Array(saved.data) : null, resumeMime: saved.mime,
     },
   });
 
