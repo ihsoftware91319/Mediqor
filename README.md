@@ -1,4 +1,4 @@
-# Medical Billing Company Website + Admin Panel
+# Mediqor — Medical Billing Website + Admin Panel
 
 A fast, production-ready website for a medical billing / revenue cycle management company, with a full admin panel and a PostgreSQL database.
 

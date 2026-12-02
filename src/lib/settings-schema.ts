@@ -157,14 +157,14 @@ export type SettingsMap = { general: GeneralSettings; home: HomeSettings; about:
 
 export const defaultSettings: SettingsMap = {
   general: {
-    siteName: 'Carelign',
+    siteName: 'Mediqor',
     nameSuffix: 'Billing',
     logo: '',
     logoLight: '',
     tagline: 'Medical billing & revenue cycle management',
     phone: '+1 (800) 555-0142',
     whatsapp: '',
-    email: 'hello@carelign.example',
+    email: 'hello@mediqor.example',
     address: '1200 Market Street, Suite 400, Wilmington, DE 19801',
     hours: 'Mon – Fri, 8:00 AM – 7:00 PM EST',
     mapUrl: '',
