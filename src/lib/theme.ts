@@ -10,6 +10,8 @@ export type ThemeSettings = {
   buttons: 'rounded' | 'pill' | 'square';
   heroLayout: 'dashboard' | 'form' | 'image';
   heroTone: 'dark' | 'light';
+  /** 'contrast' keeps dark bands (process, CTA, footer); 'light' makes every section light and airy. */
+  surfaces: 'contrast' | 'light';
   showTopbar: boolean;
 };
 
@@ -22,6 +24,7 @@ export const defaultTheme: ThemeSettings = {
   buttons: 'rounded',
   heroLayout: 'dashboard',
   heroTone: 'dark',
+  surfaces: 'contrast',
   showTopbar: true,
 };
 
@@ -34,6 +37,11 @@ export const presets: Record<string, Palette> = {
   'indigo-cyan': { name: 'Indigo & Cyan', description: 'Modern and tech-forward.', d950: '#14123a', d900: '#1e1b4b', d800: '#2e2a74', d700: '#3c3796', a600: '#0891b2', a500: '#06b6d4', a400: '#22d3ee', a50: '#ecfeff', ink: '#14123a' },
   'midnight-sky': { name: 'Midnight & Sky', description: 'Clean, light and approachable.', d950: '#070d1c', d900: '#0e1830', d800: '#182647', d700: '#23365f', a600: '#0284c7', a500: '#0ea5e9', a400: '#38bdf8', a50: '#f0f9ff', ink: '#070d1c' },
   'charcoal-coral': { name: 'Charcoal & Coral', description: 'Warm, confident and memorable.', d950: '#0b0f17', d900: '#141a24', d800: '#232b38', d700: '#343e4e', a600: '#dc4a32', a500: '#f2674e', a400: '#ff8c74', a50: '#fff1ed', ink: '#0b0f17' },
+  'rose-charcoal': { name: 'Rose & Charcoal', description: 'Warm, welcoming and airy. Great with all-light sections.', d950: '#161616', d900: '#222222', d800: '#353535', d700: '#4a4a4a', a600: '#d93b4f', a500: '#e8505b', a400: '#f27b83', a50: '#fff1f2', ink: '#ffffff' },
+  'ocean-teal': { name: 'Ocean & Aqua', description: 'Fresh, clean and clinical.', d950: '#04202b', d900: '#073445', d800: '#0b4a60', d700: '#105f7a', a600: '#0e7490', a500: '#0891b2', a400: '#22d3ee', a50: '#ecfeff', ink: '#ffffff' },
+  'sage-forest': { name: 'Sage & Forest', description: 'Calm, natural and reassuring.', d950: '#0f1f17', d900: '#183126', d800: '#234536', d700: '#2f5a47', a600: '#4d8a5b', a500: '#5fa36e', a400: '#8cc79a', a50: '#eff8f1', ink: '#0f1f17' },
+  'violet-slate': { name: 'Violet & Slate', description: 'Modern, creative and premium.', d950: '#11101d', d900: '#1b1930', d800: '#2a2747', d700: '#3a365f', a600: '#6d4fe0', a500: '#7c5cff', a400: '#a48bff', a50: '#f3f0ff', ink: '#ffffff' },
+  'sunset-amber': { name: 'Espresso & Amber', description: 'Energetic, warm and confident.', d950: '#140e0a', d900: '#1f1611', d800: '#30231b', d700: '#433126', a600: '#d9620c', a500: '#f2780f', a400: '#fba04f', a50: '#fff6ed', ink: '#140e0a' },
   'burgundy-sand': { name: 'Burgundy & Sand', description: 'Established, classic and trustworthy.', d950: '#22060f', d900: '#3b0b1c', d800: '#55122a', d700: '#6e1a38', a600: '#b07d3c', a500: '#c9975a', a400: '#e0b886', a50: '#fbf4ea', ink: '#22060f' },
 };
 
@@ -43,7 +51,20 @@ export const fontPairs: Record<string, { name: string; display: string; body: st
   geometric: { name: 'Geometric', display: "'Manrope Variable'", body: "'Manrope Variable'", sample: 'Manrope' },
   friendly: { name: 'Friendly', display: "'DM Sans Variable'", body: "'DM Sans Variable'", sample: 'DM Sans' },
   corporate: { name: 'Corporate', display: "'IBM Plex Sans'", body: "'IBM Plex Sans'", sample: 'IBM Plex Sans' },
+  rounded: { name: 'Rounded', display: "'Nunito Sans Variable'", body: "'Nunito Sans Variable'", sample: 'Nunito Sans' },
 };
+
+/** Ready-made complete looks: one click sets colors, fonts, shapes and layout together. */
+export const looks: Array<{ id: string; name: string; description: string; theme: Omit<ThemeSettings, 'customDark' | 'customAccent' | 'showTopbar'> }> = [
+  { id: 'warm-airy', name: 'Warm & Airy', description: 'Bright, friendly and spacious. Rose accent, rounded font, soft cards, all-light sections.', theme: { preset: 'rose-charcoal', fonts: 'rounded', radius: 'soft', buttons: 'pill', heroLayout: 'form', heroTone: 'light', surfaces: 'light' } },
+  { id: 'healthcare-classic', name: 'Healthcare Classic', description: 'The trusted navy and teal look with the revenue dashboard.', theme: { preset: 'navy-teal', fonts: 'modern', radius: 'rounded', buttons: 'rounded', heroLayout: 'dashboard', heroTone: 'dark', surfaces: 'contrast' } },
+  { id: 'clinical-clean', name: 'Clinical Clean', description: 'Crisp and fresh, white backgrounds with aqua highlights.', theme: { preset: 'ocean-teal', fonts: 'geometric', radius: 'rounded', buttons: 'rounded', heroLayout: 'dashboard', heroTone: 'light', surfaces: 'light' } },
+  { id: 'corporate-finance', name: 'Corporate Finance', description: 'Serious and established, like a bank or consultancy.', theme: { preset: 'corporate-blue', fonts: 'corporate', radius: 'sharp', buttons: 'square', heroLayout: 'form', heroTone: 'dark', surfaces: 'contrast' } },
+  { id: 'premium-gold', name: 'Premium Gold', description: 'Elegant serif headings with emerald and gold.', theme: { preset: 'emerald-gold', fonts: 'classic', radius: 'rounded', buttons: 'pill', heroLayout: 'dashboard', heroTone: 'dark', surfaces: 'contrast' } },
+  { id: 'calm-care', name: 'Calm Care', description: 'Soft greens and gentle shapes. Reassuring for patient-facing practices.', theme: { preset: 'sage-forest', fonts: 'friendly', radius: 'soft', buttons: 'pill', heroLayout: 'dashboard', heroTone: 'light', surfaces: 'light' } },
+  { id: 'modern-tech', name: 'Modern Tech', description: 'Violet accents and geometric type. Feels like a modern software company.', theme: { preset: 'violet-slate', fonts: 'geometric', radius: 'soft', buttons: 'pill', heroLayout: 'dashboard', heroTone: 'dark', surfaces: 'contrast' } },
+  { id: 'bold-energy', name: 'Bold Energy', description: 'Warm amber on espresso. Confident and memorable.', theme: { preset: 'sunset-amber', fonts: 'modern', radius: 'rounded', buttons: 'rounded', heroLayout: 'form', heroTone: 'dark', surfaces: 'contrast' } },
+];
 
 const radii = { sharp: ['4px', '6px', '10px'], rounded: ['8px', '14px', '22px'], soft: ['12px', '20px', '30px'] };
 const btnRadii = { square: '6px', rounded: '10px', pill: '999px' };
@@ -106,5 +127,58 @@ export function themeCss(t: ThemeSettings): string {
     '--radius-sm': r[0], '--radius': r[1], '--radius-lg': r[2],
     '--btn-radius': btnRadii[t.buttons] || btnRadii.rounded,
   };
-  return `:root{${Object.entries(vars).map(([k, v]) => `${k}:${v}`).join(';')}}`;
+  const root = `:root{${Object.entries(vars).map(([k, v]) => `${k}:${v}`).join(';')}}`;
+  return t.surfaces === 'light' ? root + LIGHT_SURFACES : root;
 }
+
+/** Turns the dark bands (process, page headers, CTA, footer) into light, airy sections. */
+const LIGHT_SURFACES = `
+.section-dark,.page-hero{background:var(--surface-alt);color:var(--body)}
+.page-hero::before{background:radial-gradient(800px 400px at 90% 0%,color-mix(in srgb,var(--teal-400) 14%,transparent),transparent 60%)}
+.section-dark h2,.section-dark h3,.page-hero h1{color:var(--ink)}
+.section-dark .eyebrow{color:var(--teal-600)}
+.section-dark .section-head p,.page-hero p{color:var(--muted)}
+.page-hero .crumbs{color:var(--muted)}.page-hero .crumbs a:hover{color:var(--ink)}
+.page-hero .jump a{color:var(--body);border-color:var(--line);background:#fff}
+.page-hero .post-meta{color:var(--muted)!important}
+.page-hero .job-tags span{background:#fff}
+.hero-icon{background:var(--teal-50);color:var(--teal-600)}
+.step{background:#fff;border-color:var(--line);box-shadow:var(--shadow-sm)}
+.step p{color:var(--muted)}
+.mv,.badge{background:#fff;border-color:var(--line)}
+.mv p,.badge small{color:var(--muted)}
+.mv h3 svg{color:var(--teal-600)}
+.badge b{color:var(--ink)}
+.badge .icon-box{background:var(--teal-50);color:var(--teal-600)}
+.section-dark .btn-ghost-light{color:var(--ink);border-color:var(--line);background:#fff}
+.cta-box{background:radial-gradient(600px 300px at 100% 0%,color-mix(in srgb,var(--teal-400) 22%,transparent),transparent 60%),var(--teal-50);color:var(--body);border:1px solid color-mix(in srgb,var(--teal-500) 18%,transparent)}
+.cta-box h2{color:var(--ink)}
+.cta-box .btn-ghost-light{color:var(--ink);border-color:var(--line);background:#fff}
+.aside-cta{background:var(--teal-50);color:var(--body)}
+.aside-cta h4{color:var(--ink)}
+.aside-cta .btn-ghost-light{color:var(--ink);border-color:var(--line);background:#fff}
+.case-quote{background:var(--teal-50);color:var(--body)}
+.case-quote blockquote{color:var(--ink)}
+.case-quote figcaption{color:var(--muted)}
+.calc-result{background:var(--teal-50);color:var(--body)}
+.calc-result h3,.calc-lines b{color:var(--ink)}
+.calc-big{color:var(--teal-600)}
+.calc-lines div{border-bottom-color:var(--line)}
+.calc small.note{color:var(--muted)}
+.topbar{background:var(--surface-alt);color:var(--muted);border-bottom:1px solid var(--line)}
+.topbar a:hover{color:var(--ink)}
+.topbar .hipaa{color:var(--body)}
+.topbar svg{color:var(--teal-600)}
+.footer{background:var(--surface-alt);color:var(--muted);border-top:1px solid var(--line)}
+.footer h4{color:var(--ink)}
+.footer a:hover{color:var(--ink)}
+.footer .logo.light{color:var(--navy-900)}
+.footer .logo.light .logo-mark{background:var(--navy-900)}
+.footer .logo.light small{color:var(--teal-600)}
+.footer-bottom{border-top-color:var(--line)}
+.compliance-pills span{color:var(--body);border-color:var(--line);background:#fff}
+.compliance-pills svg,.footer-contact svg{color:var(--teal-600)}
+.socials a{color:var(--body);border-color:var(--line);background:#fff}
+.socials a:hover{color:var(--ink);background:#fff}
+.card,.quote-card,.post-card,.case-card,.cert,.job-row,.info-card,.faq-item{border-color:color-mix(in srgb,var(--line) 70%,transparent);box-shadow:0 1px 2px rgba(15,23,42,.04),0 6px 20px -12px rgba(15,23,42,.12)}
+`;

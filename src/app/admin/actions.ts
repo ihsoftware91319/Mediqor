@@ -209,6 +209,7 @@ export async function saveTheme(_prev: ActionState, fd: FormData): Promise<Actio
     buttons: pick(input.buttons, ['square', 'rounded', 'pill'] as const, defaultTheme.buttons),
     heroLayout: pick(input.heroLayout, ['dashboard', 'form', 'image'] as const, defaultTheme.heroLayout),
     heroTone: pick(input.heroTone, ['dark', 'light'] as const, defaultTheme.heroTone),
+    surfaces: pick(input.surfaces, ['contrast', 'light'] as const, defaultTheme.surfaces),
     showTopbar: input.showTopbar !== false,
   };
   await prisma.setting.upsert({ where: { key: 'theme' }, update: { value: theme }, create: { key: 'theme', value: theme } });
