@@ -25,7 +25,7 @@ export default async function JobPage({ params }: Props) {
     '@type': 'JobPosting',
     title: j.title,
     description: j.description || j.summary,
-    datePosted: j.createdAt.toISOString(),
+    datePosted: new Date(j.createdAt).toISOString(),
     employmentType: j.type.toUpperCase().replace(/[^A-Z]/g, '_'),
     hiringOrganization: { '@type': 'Organization', name: g.siteName, sameAs: siteUrl() },
     jobLocation: { '@type': 'Place', address: g.address },

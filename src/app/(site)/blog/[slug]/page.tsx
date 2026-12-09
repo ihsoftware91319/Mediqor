@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: p.metaTitle || p.title,
     description: p.metaDescription || p.excerpt,
     alternates: { canonical: `/blog/${p.slug}` },
-    openGraph: { type: 'article', title: p.title, description: p.excerpt, publishedTime: (p.publishedAt || p.createdAt).toISOString(), images: p.cover ? [p.cover] : undefined },
+    openGraph: { type: 'article', title: p.title, description: p.excerpt, publishedTime: new Date(p.publishedAt || p.createdAt).toISOString(), images: p.cover ? [p.cover] : undefined },
   };
 }
 
@@ -36,11 +36,11 @@ export default async function PostPage({ params }: Props) {
     '@type': 'BlogPosting',
     headline: p.title,
     description: p.excerpt,
-    datePublished: (p.publishedAt || p.createdAt).toISOString(),
-    dateModified: p.updatedAt.toISOString(),
+    datePublished: new Date(p.publishedAt || p.createdAt).toISOString(),
+    dateModified: new Date(p.updatedAt).toISOString(),
     author: { '@type': 'Organization', name: p.author },
     publisher: { '@type': 'Organization', name: g.siteName },
-    image: p.cover ? siteUrl(p.cover) : undefined,
+    image: p.cover ? (/^https?:\/\//.test(p.cover) ? p.cover : siteUrl(p.cover)) : undefined,
     mainEntityOfPage: url,
   };
 
