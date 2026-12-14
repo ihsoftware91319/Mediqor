@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { marked } from 'marked';
+import { renderMarkdown } from '@/lib/markdown';
 import { Upload, X, Bold, Italic, Heading2, Heading3, List, ListOrdered, Link2, Quote, Eye, Pencil, Plus, Trash2, ArrowUp, ArrowDown, ImagePlus } from 'lucide-react';
 import { iconMap } from '@/lib/icons';
 import { shrinkImage } from '@/lib/shrink-image';
@@ -96,7 +96,7 @@ export function MarkdownField({ name, defaultValue, id }: { name: string; defaul
         <button type="button" className={preview ? 'on' : ''} onClick={() => setPreview(true)}><Eye />Preview</button>
       </div>
       {preview ? (
-        <div className="md-preview" dangerouslySetInnerHTML={{ __html: marked.parse(value.replace(/</g, '&lt;'), { async: false }) as string }} />
+        <div className="md-preview" dangerouslySetInnerHTML={{ __html: renderMarkdown(value) }} />
       ) : null}
       <textarea ref={ta} id={id} name={name} className="md" value={value} onChange={(e) => setValue(e.target.value)} hidden={preview} />
       <div className="help">Formatting: ## Heading, **bold**, - bullet list, [link](https://…). Use the Preview tab to check.</div>

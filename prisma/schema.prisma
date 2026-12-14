@@ -39,6 +39,8 @@ model User {
   /// Base32 TOTP secret for two-factor login (null = 2FA off)
   totpSecret   String?
   totpEnabled  Boolean  @default(false)
+  /// Time step of the last accepted TOTP code, so each code works only once
+  totpLastStep Int?
   /// Incremented on password change / 2FA change to sign out other sessions
   tokenVersion Int      @default(0)
   leads        Lead[]

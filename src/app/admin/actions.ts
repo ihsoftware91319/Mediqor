@@ -14,7 +14,7 @@ import { deleteUpload, privatePath } from '@/lib/storage';
 import { slugify } from '@/lib/utils';
 import { CONTENT_TAG } from '@/lib/data';
 import { logActivity } from '@/lib/activity';
-import { verifyTotp, generateSecret } from '@/lib/totp';
+import { matchTotp, generateSecret } from '@/lib/totp';
 import { defaultTheme, presets, fontPairs, type ThemeSettings } from '@/lib/theme';
 
 export type ActionState = { ok?: boolean; error?: string; message?: string; needCode?: boolean };
@@ -32,12 +32,17 @@ export async function login(_prev: ActionState, formData: FormData): Promise<Act
   const email = String(formData.get('email') || '').trim().toLowerCase();
   const password = String(formData.get('password') || '');
   const ip = await clientIp();
-  if (!rateLimit(`login:${ip}`, 8, 15 * 60 * 1000) || !rateLimit(`login:${email}`, 8, 15 * 60 * 1000)) {
+  // Limits are per connection and per connection + account, so someone guessing from
+  // elsewhere cannot lock a real user out. The generous account-wide cap only slows
+  // a guessing attack spread across many connections.
+  const windowMs = 15 * 60 * 1000;
+  if (!rateLimit(`login:${ip}`, 20, windowMs) || !rateLimit(`login:${ip}:${email}`, 8, windowMs) || !rateLimit(`login-acct:${email}`, 100, windowMs)) {
     return { error: 'Too many sign-in attempts. Please wait 15 minutes and try again.' };
   }
   const user = email ? await prisma.user.findUnique({ where: { email } }) : null;
-  // Always run bcrypt to keep response time constant.
-  const valid = await checkPassword(password, user?.passwordHash || '$2a$12$invalidinvalidinvalidinvalidinvalidinvalidinvalidinv');
+  // Always run a full bcrypt check so unknown emails take as long as real ones.
+  // DUMMY_HASH must be a well-formed 60-character hash, or bcrypt returns instantly.
+  const valid = await checkPassword(password, user?.passwordHash || DUMMY_HASH);
   if (!user || !valid) {
     await logActivity(null, 'Failed sign-in', 'User', '', email);
     return { error: 'Incorrect email or password.' };
@@ -46,7 +51,15 @@ export async function login(_prev: ActionState, formData: FormData): Promise<Act
     const code = String(formData.get('code') || '').trim();
     if (!code) return { needCode: true };
     if (!rateLimit(`2fa:${user.id}`, 6, 15 * 60 * 1000)) return { needCode: true, error: 'Too many attempts. Please wait 15 minutes.' };
-    if (!verifyTotp(user.totpSecret, code)) return { needCode: true, error: 'That code is not valid. Enter the current 6-digit code from your authenticator app.' };
+    const invalid = { needCode: true, error: 'That code is not valid. Enter the current 6-digit code from your authenticator app.' };
+    const step = matchTotp(user.totpSecret, code, user.totpLastStep);
+    if (step === null) return invalid;
+    // Claim the code's time step atomically, so the same code cannot be used twice.
+    const claimed = await prisma.user.updateMany({
+      where: { id: user.id, OR: [{ totpLastStep: null }, { totpLastStep: { lt: step } }] },
+      data: { totpLastStep: step },
+    });
+    if (claimed.count === 0) return invalid;
   }
 
   await prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
@@ -55,6 +68,9 @@ export async function login(_prev: ActionState, formData: FormData): Promise<Act
   const next = String(formData.get('next') || '');
   redirect(next.startsWith('/admin') && !next.startsWith('//') ? next : '/admin');
 }
+
+// A real bcrypt hash of a random throwaway password, used when the email is unknown.
+const DUMMY_HASH = '$2a$12$WSH.fc5Ap/ci2KCe.HZJjuabDpFGxsG0UMjiKY823sDmyPzWFChkC';
 
 export async function logout() {
   await endSession();
@@ -361,8 +377,9 @@ export async function enableTwoFactor(_prev: ActionState, fd: FormData): Promise
   const me = await requireUser();
   const user = await prisma.user.findUnique({ where: { id: me.sub } });
   if (!user?.totpSecret) return { error: 'Start the setup first.' };
-  if (!verifyTotp(user.totpSecret, String(fd.get('code') || ''))) return { error: 'That code is not valid. Check the time on your phone and try the newest code.' };
-  const updated = await prisma.user.update({ where: { id: me.sub }, data: { totpEnabled: true, tokenVersion: { increment: 1 } } });
+  const step = matchTotp(user.totpSecret, String(fd.get('code') || ''));
+  if (step === null) return { error: 'That code is not valid. Check the time on your phone and try the newest code.' };
+  const updated = await prisma.user.update({ where: { id: me.sub }, data: { totpEnabled: true, totpLastStep: step, tokenVersion: { increment: 1 } } });
   await startSession(updated);
   await logActivity(me, 'Turned on two-factor sign-in', 'User', me.sub);
   revalidatePath('/admin/account');
@@ -374,8 +391,8 @@ export async function disableTwoFactor(_prev: ActionState, fd: FormData): Promis
   const user = await prisma.user.findUnique({ where: { id: me.sub } });
   if (!user) return { error: 'Account not found.' };
   if (!(await checkPassword(String(fd.get('password') || ''), user.passwordHash))) return { error: 'Your password is incorrect.' };
-  if (user.totpEnabled && user.totpSecret && !verifyTotp(user.totpSecret, String(fd.get('code') || ''))) return { error: 'That code is not valid.' };
-  const updated = await prisma.user.update({ where: { id: me.sub }, data: { totpEnabled: false, totpSecret: null, tokenVersion: { increment: 1 } } });
+  if (user.totpEnabled && user.totpSecret && matchTotp(user.totpSecret, String(fd.get('code') || ''), user.totpLastStep) === null) return { error: 'That code is not valid.' };
+  const updated = await prisma.user.update({ where: { id: me.sub }, data: { totpEnabled: false, totpSecret: null, totpLastStep: null, tokenVersion: { increment: 1 } } });
   await startSession(updated);
   await logActivity(me, 'Turned off two-factor sign-in', 'User', me.sub);
   revalidatePath('/admin/account');

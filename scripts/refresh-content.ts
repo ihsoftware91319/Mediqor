@@ -33,11 +33,11 @@ const serviceSummaries: Array<{ slug: string; from: string; to: string }> = [
   { slug: 'reporting-and-analytics', from: 'Transparent dashboards and monthly reviews covering collections, payer mix, denials and productivity.', to: 'Straight reporting on collections, denials and payer mix, reviewed with you every month.' },
 ];
 
-const statUpdates: Array<{ fromLabel: string; value: string; label: string }> = [
-  { fromLabel: 'First-pass clean claim rate', value: '98%+', label: 'Clean claim rate target' },
-  { fromLabel: 'Average days in A/R', value: '< 30 days', label: 'Days in A/R target' },
-  { fromLabel: 'Typical collections uplift', value: '100%', label: 'Denials worked and appealed' },
-  { fromLabel: 'Claim submission turnaround', value: '48 hrs', label: 'Claim submission turnaround' },
+const statUpdates: Array<{ fromLabel: string; fromValue: string; value: string; label: string }> = [
+  { fromLabel: 'First-pass clean claim rate', fromValue: '98.6%', value: '98%+', label: 'Clean claim rate target' },
+  { fromLabel: 'Average days in A/R', fromValue: '21 days', value: '< 30 days', label: 'Days in A/R target' },
+  { fromLabel: 'Typical collections uplift', fromValue: '30%', value: '100%', label: 'Denials worked and appealed' },
+  { fromLabel: 'Claim submission turnaround', fromValue: '48 hrs', value: '48 hrs', label: 'Claim submission turnaround' },
 ];
 
 const caseStudyRefresh = [
@@ -87,6 +87,11 @@ async function main() {
   for (const s of statUpdates) {
     const row = await prisma.stat.findFirst({ where: { label: s.fromLabel } });
     if (!row) continue;
+    if (row.value !== s.fromValue) {
+      console.log(`skip   stat "${s.fromLabel}" (value was edited by hand)`);
+      continue;
+    }
+    if (row.value === s.value && row.label === s.label) continue;
     if (APPLY) await prisma.stat.update({ where: { id: row.id }, data: { value: s.value, label: s.label } });
     console.log(`update stat "${s.fromLabel}" -> "${s.value} / ${s.label}"`);
     changed++;
