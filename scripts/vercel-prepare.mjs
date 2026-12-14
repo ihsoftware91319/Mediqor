@@ -25,6 +25,16 @@ console.log('[vercel] Applying database migrations…');
 run('npx prisma migrate deploy');
 console.log('[vercel] Seeding starter content (first deploy only)…');
 run('npx tsx prisma/seed.ts');
+
+// Bring an older database up to date with the current starter copy. This is a
+// no-op once applied, and it only rewrites rows that still match the original
+// demo text, so hand-edited content is never touched. Never fails the build.
+try {
+  run('npx tsx scripts/refresh-content.ts --apply');
+} catch {
+  console.warn('[vercel] WARNING: content refresh failed; the site will still deploy.');
+}
+
 if (!process.env.BLOB_READ_WRITE_TOKEN) {
   console.warn('[vercel] WARNING: BLOB_READ_WRITE_TOKEN is not set. Image uploads will fail until you connect a Blob store (Vercel → Storage → Blob).');
 }
