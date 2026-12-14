@@ -118,6 +118,7 @@ async function main() {
   }
 
   changed += await fillImagesOnce();
+  changed += await swapOldBlogCovers();
 
   console.log(`\n${changed} row(s) ${APPLY ? 'updated' : 'would be updated'}.`);
   if (!APPLY) console.log('Run again with --apply to write them.');
@@ -155,7 +156,7 @@ async function fillImagesOnce(): Promise<number> {
   for (const slug of postCoverSlugs) {
     const row = await prisma.post.findUnique({ where: { slug } });
     if (!row || row.cover) continue;
-    if (APPLY) await prisma.post.update({ where: { slug }, data: { cover: `/images/blog/${slug}.webp` } });
+    if (APPLY) await prisma.post.update({ where: { slug }, data: { cover: `/images/blog/${slug}-v2.webp` } });
     console.log(`update post ${slug} (cover)`);
     changed++;
   }
@@ -171,6 +172,22 @@ async function fillImagesOnce(): Promise<number> {
   if (APPLY) {
     const value = { steps: [...done, IMAGES_STEP] };
     await prisma.setting.upsert({ where: { key: 'contentRefresh' }, create: { key: 'contentRefresh', value }, update: { value } });
+  }
+  return changed;
+}
+
+/* The first blog covers (images-2026-12) did not match their posts. Posts still using one of
+ * them move to the matching photo; a cover you picked yourself is left alone. */
+async function swapOldBlogCovers(): Promise<number> {
+  let changed = 0;
+  for (const slug of postCoverSlugs) {
+    const res = APPLY
+      ? await prisma.post.updateMany({ where: { slug, cover: `/images/blog/${slug}.webp` }, data: { cover: `/images/blog/${slug}-v2.webp` } })
+      : { count: await prisma.post.count({ where: { slug, cover: `/images/blog/${slug}.webp` } }) };
+    if (res.count) {
+      console.log(`update post ${slug} (matching cover)`);
+      changed += res.count;
+    }
   }
   return changed;
 }
