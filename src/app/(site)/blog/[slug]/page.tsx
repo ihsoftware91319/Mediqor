@@ -46,7 +46,7 @@ export default async function PostPage({ params }: Props) {
 
   return (
     <>
-      <PageHero crumbs={[{ label: 'Insights', href: '/blog' }, { label: p.title.length > 40 ? p.title.slice(0, 40) + '…' : p.title }]} title={p.title} width="article">
+      <PageHero crumbs={[{ label: 'Insights', href: '/blog' }, { label: p.title.length > 40 ? p.title.slice(0, 40) + '…' : p.title }]} title={p.title}>
         <div className="post-meta" style={{ color: 'var(--on-dark-2)', marginBottom: 16 }}>
           {(p.tags ?? []).map((t) => <span key={t} className="post-tag">{t}</span>)}
           <span>{formatDate(p.publishedAt || p.createdAt)}</span>
@@ -55,7 +55,7 @@ export default async function PostPage({ params }: Props) {
         </div>
       </PageHero>
       <section className="section" style={{ paddingTop: p.cover ? 0 : undefined }}>
-        <div className="container container--article">
+        <div className="container">
           <div className="article-wrap">
             {p.cover && (
               <div className="article-cover"><Image src={p.cover} alt="" fill sizes="(max-width: 820px) 100vw, 760px" priority /></div>
@@ -76,7 +76,7 @@ export default async function PostPage({ params }: Props) {
         <section className="section section-alt">
           <div className="container">
             <div className="section-head"><span className="eyebrow">Keep reading</span><h2>Related articles</h2></div>
-            <div className={`grid grid-3${related.length === 2 ? ' fill-2' : ''}`}>{related.map((r) => <PostCard key={r.id} post={r} />)}</div>
+            <div className="grid grid-3">{related.map((r) => <PostCard key={r.id} post={r} />)}</div>
           </div>
         </section>
       )}

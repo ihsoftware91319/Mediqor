@@ -1,15 +1,11 @@
 import Link from 'next/link';
 
 export default function PageHero({
-  crumbs, title, text, children, width,
-}: {
-  crumbs: Array<{ label: string; href?: string }>; title: string; text?: string; children?: React.ReactNode;
-  /** Match the width of the page body below, so the title and the text start on the same line. */
-  width?: 'article' | 'page' | 'detail';
-}) {
+  crumbs, title, text, children,
+}: { crumbs: Array<{ label: string; href?: string }>; title: string; text?: string; children?: React.ReactNode }) {
   return (
     <section className="page-hero">
-      <div className={width ? `container container--${width}` : 'container'}>
+      <div className="container">
         <nav className="crumbs" aria-label="Breadcrumb">
           <Link href="/">Home</Link>
           {crumbs.map((c) => (

@@ -40,11 +40,11 @@ export default async function ServicePage({ params }: Props) {
 
   return (
     <>
-      <PageHero crumbs={[{ label: 'Services', href: '/services' }, { label: s.title }]} title={s.title} width="detail" text={s.summary}>
+      <PageHero crumbs={[{ label: 'Services', href: '/services' }, { label: s.title }]} title={s.title} text={s.summary}>
         <div className="hero-icon"><Icon name={s.icon} /></div>
       </PageHero>
       <section className="section">
-        <div className="container container--detail detail-grid">
+        <div className="container detail-grid">
           <article>
             {s.image && (
               <div style={{ position: 'relative', aspectRatio: '16 / 9', borderRadius: 'var(--radius-lg)', overflow: 'hidden', marginBottom: 40 }}>

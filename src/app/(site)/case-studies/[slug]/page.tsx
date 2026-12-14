@@ -24,18 +24,18 @@ export default async function CasePage({ params }: Props) {
   const more = all.filter((x) => x.slug !== c.slug).slice(0, 3);
   return (
     <>
-      <PageHero crumbs={[{ label: 'Case studies', href: '/case-studies' }, { label: c.specialty || 'Case study' }]} title={c.title} text={c.summary} width="article">
+      <PageHero crumbs={[{ label: 'Case studies', href: '/case-studies' }, { label: c.specialty || 'Case study' }]} title={c.title} text={c.summary}>
         <div className="post-meta" style={{ marginBottom: 16, color: 'var(--on-dark-2)' }}>{c.specialty && <span className="post-tag">{c.specialty}</span>}<span>{c.client}</span></div>
       </PageHero>
       {metrics.length > 0 && (
-        <section className="stats-band"><div className="container container--article">
+        <section className="stats-band"><div className="container">
           <div className="stats" style={{ gridTemplateColumns: `repeat(${Math.min(metrics.length, 4)}, minmax(0, 1fr))` }}>
             {metrics.slice(0, 4).map((m) => <div className="stat" key={m.label}><strong>{m.value}</strong><span>{m.label}</span></div>)}
           </div>
         </div></section>
       )}
       <section className="section">
-        <div className="container container--article"><div className="article-wrap case-story">
+        <div className="container"><div className="article-wrap case-story">
           {c.cover && <div className="article-cover" style={{ marginTop: 0 }}><Image src={c.cover} alt="" fill sizes="760px" priority /></div>}
           {c.challenge && <><span className="eyebrow">The challenge</span><Prose md={c.challenge} /></>}
           {c.solution && <><span className="eyebrow">What we did</span><Prose md={c.solution} /></>}
@@ -48,7 +48,7 @@ export default async function CasePage({ params }: Props) {
       {more.length > 0 && (
         <section className="section section-alt"><div className="container">
           <div className="section-head"><span className="eyebrow">More results</span><h2>Other case studies</h2></div>
-          <div className={`grid grid-3${more.length === 2 ? ' fill-2' : ''}`}>{more.map((x) => <CaseCard key={x.id} c={x} />)}</div>
+          <div className="grid grid-3">{more.map((x) => <CaseCard key={x.id} c={x} />)}</div>
         </div></section>
       )}
       <div className={more.length ? 'section-alt' : ''}><CtaBand title={h.ctaTitle} text={h.ctaText} phone={g.phone} /></div>
