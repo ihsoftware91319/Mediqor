@@ -529,7 +529,7 @@ async function main() {
   await prisma.certification.createMany({ data: certifications.map(([name, description], i) => ({ name, description, order: i })) });
   const now = Date.now();
   await prisma.post.createMany({
-    data: posts.map((p, i) => ({ ...p, cover: `/images/blog/${p.slug}-v2.webp`, published: true, author: 'Editorial Team', publishedAt: new Date(now - i * 9 * 86400000) })),
+    data: posts.map((p, i) => ({ ...p, cover: `/images/blog/${p.slug}.webp`, published: true, author: 'Editorial Team', publishedAt: new Date(now - i * 9 * 86400000) })),
   });
   // Sample job openings start unpublished so they never attract real applicants by accident.
   await prisma.job.createMany({ data: jobs.map((j, i) => ({ ...j, order: i, published: false })) });
