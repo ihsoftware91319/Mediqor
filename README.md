@@ -148,7 +148,10 @@ Restore a backup:
 | Restart | `docker compose restart app` |
 | Update after code changes | `docker compose up -d --build` |
 | Create an admin / reset a password | `docker compose exec app node scripts/create-admin.js you@company.com "NewPassword123" "Your Name"` |
+| Refresh the starter copy on an existing database | `npm run content:refresh` (preview) then `npm run content:refresh -- --apply` |
 | Stop everything | `docker compose down` (data is kept) |
+
+`npm run content:refresh` updates rows that still show the original demo text (service summaries, key numbers, draft case studies) to the newer, plainer wording. It only touches text that still matches the old demo copy, so anything you have edited by hand is left alone. Run it on the server, where `DATABASE_URL` is already set.
 
 Data lives in Docker volumes (`pgdata` for the database, `appdata` for uploads and resumes) and survives restarts and updates.
 

@@ -10,6 +10,7 @@
     "db:deploy": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
     "create-admin": "tsx scripts/create-admin.ts",
+    "content:refresh": "tsx scripts/refresh-content.ts",
     "vercel-build": "prisma generate && node scripts/vercel-prepare.mjs && next build"
   },
   "dependencies": {
