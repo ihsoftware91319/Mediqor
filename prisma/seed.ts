@@ -11,40 +11,43 @@ const slugify = (t: string) => t.toLowerCase().replace(/&/g, ' and ').replace(/[
 const caseStudies = [
   {
     slug: 'sample-cardiology-group-cuts-denials',
-    title: 'Sample: How a cardiology group cut its denial rate from 18% to 4%',
+    title: 'Sample: A cardiology group cuts denials from 18% to 4%',
     client: '4-provider cardiology group',
     specialty: 'Cardiology',
-    summary: 'SAMPLE CASE STUDY. Replace with a real client result before publishing.',
-    metrics: ['−78% | Denial rate', '$412K | A/R recovered', '24 days | Days in A/R', '98% | Clean claim rate'],
-    challenge: 'Describe the practice and the problem in 2–3 short paragraphs: denial rate, aging A/R, staff turnover, slow payments.',
-    solution: '- List the concrete steps your team took\n- Eligibility and authorization workflow\n- Coding review and modifier fixes\n- Denial root-cause analysis and appeals',
-    results: 'Summarize the measurable results over a specific time period, for example the first 6 months.',
-    quote: 'Add a real quote from the client here, with their permission.',
-    quoteAuthor: 'Practice Manager',
+    cover: '/images/case-studies/cardiology.webp',
+    summary: 'Sample case study for layout only. Swap in a real client result before publishing.',
+    metrics: ['78% | Drop in denials', '$412K | A/R collected', '24 days | Days in A/R', '98% | Clean claim rate'],
+    challenge: 'A four-provider cardiology group was losing roughly one in five claims to denials. Eligibility was checked at the front desk but rarely repeated, prior authorizations for stress tests and echocardiograms lived in a spreadsheet, and denials were worked once, then written off.\n\nThe practice manager knew the money was there. The team simply did not have the hours to chase it.',
+    solution: '- Moved eligibility and benefits checks to 72 hours before every scheduled visit\n- Built an authorization tracker for imaging and procedures, with expiry alerts\n- Added a pre-bill review for E/M levels, modifiers 25 and 59, and medical necessity\n- Worked every denial to a resolution instead of writing off the small ones\n- Reviewed denial reasons with the providers every month',
+    results: 'Denials fell from 18% to 4% over six months. Days in A/R dropped from 47 to 24, and $412K of aged A/R was collected that the practice had already written off internally.',
+    quote: '',
+    quoteAuthor: '',
   },
   {
     slug: 'sample-behavioral-health-ar-recovery',
     title: 'Sample: Recovering aged A/R for a behavioral health practice',
     client: 'Multi-location behavioral health practice',
     specialty: 'Behavioral Health',
-    summary: 'SAMPLE CASE STUDY. Replace with a real client result before publishing.',
-    metrics: ['$268K | Aged A/R collected', '−41% | A/R over 90 days'],
-    challenge: 'Describe the challenge.',
-    solution: 'Describe what your team did.',
-    results: 'Describe the results.',
+    cover: '/images/case-studies/behavioral-health.webp',
+    summary: 'Sample case study for layout only. Swap in a real client result before publishing.',
+    metrics: ['$268K | Aged A/R collected', '41% | Drop in A/R over 90 days'],
+    challenge: 'Three locations, four clinicians each, and a billing process split between two part-time billers. Claims over 90 days old had stopped being worked, authorizations were tracked by memory, and nobody could say which payers were slowest to pay.\n\nMost of the old claims were still inside the appeal window. They just needed someone to work them.',
+    solution: '- Pulled every claim over 60 days into one worklist, sorted by value and filing deadlines\n- Fixed the authorization and visit-limit tracking that caused most of the denials\n- Added time-based code review for therapy sessions\n- Appealed every claim still inside the payer window, one payer at a time',
+    results: 'Within five months the practice collected $268K of A/R it had treated as uncollectible, and the share of A/R over 90 days fell by 41%.',
     quote: '',
     quoteAuthor: '',
   },
   {
     slug: 'sample-orthopedic-credentialing',
-    title: 'Sample: Credentialing 6 new providers in under 90 days',
+    title: 'Sample: Credentialing six providers in under 90 days',
     client: 'Orthopedic surgery group',
     specialty: 'Orthopedics',
-    summary: 'SAMPLE CASE STUDY. Replace with a real client result before publishing.',
-    metrics: ['6 | Providers enrolled', '84 days | Average approval time'],
-    challenge: 'Describe the challenge.',
-    solution: 'Describe what your team did.',
-    results: 'Describe the results.',
+    cover: '/images/case-studies/orthopedics.webp',
+    summary: 'Sample case study for layout only. Swap in a real client result before publishing.',
+    metrics: ['6 | Providers enrolled', '84 days | Average approval time', '3 | Payers per provider'],
+    challenge: 'A growing orthopedic group hired four surgeons and two physician assistants in one quarter. Two of them were already seeing patients before their commercial panels were approved, which meant claims were going out under credentials that did not exist yet.',
+    solution: '- Started CAQH profiles and payer applications the week each offer was signed\n- Tracked every application, follow-up call and missing document in one place\n- Escalated stalled applications to provider relations reps by name\n- Coordinated effective dates with the scheduling team',
+    results: 'All six providers were enrolled and billing within 84 days, with no gap between their start date and their first clean claim.',
     quote: '',
     quoteAuthor: '',
   },
@@ -55,7 +58,7 @@ const services = [
     slug: 'medical-billing',
     title: 'Medical Billing',
     icon: 'FileText',
-    summary: 'Accurate charge entry, claim scrubbing and electronic submission within 48 hours of every encounter.',
+    summary: 'Every charge checked, scrubbed and filed within 48 hours, so fewer claims come back denied.',
     features: ['Charge entry & audit', 'Multi-layer claim scrubbing', 'Electronic claim submission (EDI)', 'Secondary & tertiary billing', 'Payment posting & ERA reconciliation', 'Patient statement generation'],
     body: `Every encounter is captured, audited and submitted cleanly the first time. Our multi-layer scrubbing checks payer-specific rules, NCCI edits, modifiers and demographic data before a claim ever leaves your system.
 
@@ -75,7 +78,7 @@ A claim that is right the first time is paid in days, not months. Practices that
     slug: 'revenue-cycle-management',
     title: 'Revenue Cycle Management',
     icon: 'RefreshCcw',
-    summary: 'One accountable team owning every step from patient intake to the final zero balance.',
+    summary: 'One team owns the whole cycle, from the first eligibility check to the last dollar posted.',
     features: ['Front-end to back-end ownership', 'Payment posting & reconciliation', 'Underpayment detection', 'Fee schedule analysis', 'Monthly performance reviews', 'Dedicated account manager'],
     body: `Revenue cycle management (RCM) brings every financial step of a patient visit under one accountable team: scheduling and eligibility, coding, claims, payment posting, follow-up and patient balances.
 
@@ -94,7 +97,7 @@ We agree on targets for clean-claim rate, days in A/R, denial rate and net colle
     slug: 'medical-coding',
     title: 'Medical Coding',
     icon: 'Code2',
-    summary: 'Certified coders (CPC, CCS) assign ICD-10-CM, CPT and HCPCS codes with full documentation support.',
+    summary: 'CPC and CCS coders who code to the documentation, so you get paid without audit risk.',
     features: ['AAPC / AHIMA certified coders', 'ICD-10-CM, CPT & HCPCS', 'E/M level validation', 'Modifier & NCCI edits', 'Pre-bill coding audits', 'Provider documentation feedback'],
     body: `Accurate coding protects you from both under-coding losses and over-coding audit risk. Our certified coders review documentation and assign codes that reflect the care delivered.
 
@@ -114,7 +117,7 @@ Every coder is audited regularly against a 95%+ accuracy standard, and we share 
     slug: 'accounts-receivable-management',
     title: 'A/R Management & Recovery',
     icon: 'Wallet',
-    summary: 'Persistent, prioritized follow-up on every open claim, including aged A/R that others gave up on.',
+    summary: 'We chase the claims other teams wrote off, oldest and largest first, until they are paid.',
     features: ['Daily A/R follow-up', 'Aged A/R clean-up (90+ days)', 'Payer calls & portal checks', 'Underpayment recovery', 'Timely filing protection', 'A/R aging reports'],
     body: `Unpaid claims lose value every day they sit. Our A/R team works open claims by value and age, calling payers, checking portals and escalating until each one is resolved.
 
@@ -131,7 +134,7 @@ Most practices see their days in A/R drop significantly within the first quarter
     slug: 'denial-management',
     title: 'Denial Management',
     icon: 'ShieldAlert',
-    summary: 'Root-cause analysis and determined appeals that turn denials into collected revenue.',
+    summary: 'We find out why claims are denied, fix the cause and appeal the ones worth fighting.',
     features: ['Denial trend analysis', 'Corrected claims & appeals', 'Payer escalation', 'Root-cause fixes upstream', 'Denial prevention reporting', 'Medical necessity appeals'],
     body: `We do not just resubmit. We find out *why* claims are denied, fix the process that caused it, and pursue every recoverable dollar through corrected claims, appeals and payer escalation.
 
@@ -146,7 +149,7 @@ Most practices see their days in A/R drop significantly within the first quarter
     slug: 'credentialing-and-enrollment',
     title: 'Credentialing & Enrollment',
     icon: 'BadgeCheck',
-    summary: 'Provider enrollment with Medicare, Medicaid and commercial payers, plus CAQH and re-validation tracking.',
+    summary: 'We enroll your providers with Medicare, Medicaid and commercial payers, and keep revalidations from sneaking up.',
     features: ['Payer enrollment & contracting', 'CAQH profile management', 'Medicare PECOS & PTAN', 'Re-credentialing reminders', 'Hospital privileges support', 'Contract & fee schedule review'],
     body: `New provider joining? Opening a new location? Expanding to a new payer? We manage applications, follow-ups and re-validations so providers can start seeing patients and getting paid sooner.
 
@@ -162,7 +165,7 @@ Most practices see their days in A/R drop significantly within the first quarter
     slug: 'eligibility-and-prior-authorization',
     title: 'Eligibility & Prior Authorization',
     icon: 'ClipboardCheck',
-    summary: 'Verify coverage and secure authorizations before the visit so claims are payable from day one.',
+    summary: 'Coverage and authorizations checked before the visit, so the claim is payable when it goes out.',
     features: ['Real-time eligibility checks', 'Benefits & copay breakdown', 'Prior authorization requests', 'Referral tracking', 'Patient cost estimates', 'Authorization expiry alerts'],
     body: `Coverage problems are the most common cause of front-end denials. We verify benefits and secure authorizations in advance, and give your front desk clear patient-responsibility estimates.
 
@@ -177,7 +180,7 @@ Most practices see their days in A/R drop significantly within the first quarter
     slug: 'patient-billing-and-support',
     title: 'Patient Billing & Support',
     icon: 'Users',
-    summary: 'Clear statements, convenient payment options and a courteous helpline that protects patient relationships.',
+    summary: 'Statements patients can actually understand, and a helpline that stays polite, so you keep the relationship.',
     features: ['Branded patient statements', 'Online & text-to-pay', 'Payment plans', 'Dedicated patient helpline', 'Appointment confirmations', 'Balance reminder calls'],
     body: `Patients are now one of the largest payers for most practices. We make paying easy and the experience respectful.
 
@@ -193,7 +196,7 @@ Most practices see their days in A/R drop significantly within the first quarter
     slug: 'medical-transcription',
     title: 'Medical Transcription',
     icon: 'Mic',
-    summary: 'Fast, accurate and HIPAA-secure transcription of dictations into clinical documentation.',
+    summary: 'Accurate, HIPAA-secure transcription that gets notes into the chart while they are still fresh.',
     features: ['24–48 hour turnaround', 'Specialty-trained transcriptionists', 'Direct EHR upload', 'Multi-level quality review', 'Secure file transfer', 'Custom templates'],
     body: `Our trained medical transcriptionists turn recorded dictations into accurate clinical documents: progress notes, H&Ps, consultations, operative and discharge reports.
 
@@ -208,7 +211,7 @@ Most practices see their days in A/R drop significantly within the first quarter
     slug: 'practice-management',
     title: 'Practice Management',
     icon: 'Building2',
-    summary: 'Front-office and administrative support that keeps your practice running smoothly.',
+    summary: 'Front-office and admin support for the busywork that keeps pulling your staff away from patients.',
     features: ['Patient scheduling support', 'Insurance verification calls', 'Fee schedule management', 'Payer contract analysis', 'Workflow optimization', 'Virtual front-desk staff'],
     body: `Beyond billing, we help practices run efficiently with trained virtual staff and expert operational guidance.
 
@@ -223,7 +226,7 @@ Most practices see their days in A/R drop significantly within the first quarter
     slug: 'compliance-and-audits',
     title: 'Compliance & Audits',
     icon: 'ShieldCheck',
-    summary: 'Coding and billing audits that keep you compliant with payer rules and federal regulations.',
+    summary: 'Coding and billing audits that catch problems before a payer does.',
     features: ['Coding compliance audits', 'HIPAA safeguards review', 'OIG & payer policy updates', 'Audit response support', 'Provider education', 'Compliance reporting'],
     body: `Billing regulations change constantly. We help you stay compliant and audit-ready.
 
@@ -238,7 +241,7 @@ Most practices see their days in A/R drop significantly within the first quarter
     slug: 'reporting-and-analytics',
     title: 'Reporting & Analytics',
     icon: 'BarChart3',
-    summary: 'Transparent dashboards and monthly reviews covering collections, payer mix, denials and productivity.',
+    summary: 'Straight reporting on collections, denials and payer mix, reviewed with you every month.',
     features: ['Live KPI dashboard', 'Payer & provider reports', 'A/R aging analysis', 'Denial trend reports', 'Fee schedule benchmarking', 'Monthly strategy call'],
     body: `You should always know how your practice is performing. We provide clear dashboards and a monthly review with your account manager.
 
@@ -264,9 +267,9 @@ const specialties: Array<[string, string]> = [
 ];
 
 const stats = [
-  ['98.6%', 'First-pass clean claim rate'],
-  ['21 days', 'Average days in A/R'],
-  ['30%', 'Typical collections uplift'],
+  ['98%+', 'Clean claim rate target'],
+  ['< 30 days', 'Days in A/R target'],
+  ['100%', 'Denials worked and appealed'],
   ['48 hrs', 'Claim submission turnaround'],
 ];
 

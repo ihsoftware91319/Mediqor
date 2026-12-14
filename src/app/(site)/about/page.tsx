@@ -64,7 +64,7 @@ export default async function AboutPage() {
               {a.ceoPhoto ? <Image src={a.ceoPhoto} alt={a.ceoName} fill sizes="340px" /> : initials(a.ceoName || 'CEO')}
             </div>
             <div className="reveal">
-              <span className="eyebrow">Message from the CEO</span>
+              <span className="eyebrow">From our team</span>
               <Prose md={a.ceoMessage} />
               <div className="ceo-sign"><b>{a.ceoName}</b><span>{a.ceoTitle}</span></div>
             </div>

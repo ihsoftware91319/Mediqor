@@ -176,7 +176,7 @@ export const defaultSettings: SettingsMap = {
     heroBadge: 'Free 90-day revenue leakage audit',
     heroTitle: 'Get your *{rotate}* practice paid faster, and in full.',
     heroRotatingWords: ['cardiology', 'orthopedic', 'family medicine', 'behavioral health', 'urgent care', 'physical therapy'],
-    heroText: 'Certified coders and revenue cycle specialists who manage your claims end to end, so your team can focus on patients while collections grow.',
+    heroText: 'Certified coders and billers who look after your claims, denials and follow-up end to end, so your front desk can get back to patients and your collections stop leaking.',
     heroPrimaryCta: 'Get a Free Revenue Audit',
     heroSecondaryCta: 'Explore services',
     heroImage: '',
@@ -191,7 +191,7 @@ export const defaultSettings: SettingsMap = {
     processText: 'A structured onboarding with no disruption to your practice and no lost claims during the switch.',
     steps: [
       { title: 'Free revenue audit', text: 'We review 90 days of claims, denials and A/R to show exactly where revenue is leaking.' },
-      { title: 'Seamless onboarding', text: 'We connect to your EHR/PM system, map payers and fee schedules, and set up workflows in 2–3 weeks.' },
+      { title: 'Onboarding that fits around your practice', text: 'We connect to your EHR/PM system, map payers and fee schedules, and set up workflows in 2–3 weeks.' },
       { title: 'Daily claim management', text: 'Your dedicated team codes, scrubs, submits, posts payments and works every denial, every day.' },
       { title: 'Transparent reporting', text: 'Live dashboards and a monthly review call keep you in control of performance and growth.' },
     ],
@@ -221,8 +221,8 @@ export const defaultSettings: SettingsMap = {
     heroText: 'We help independent practices, groups and clinics take back control of their revenue with certified people, disciplined processes and honest reporting.',
     storyTitle: 'Built by people who have run the front desk and the back office',
     story:
-      'Our founders spent years inside physician practices watching good care go under-paid because of coding gaps, missed follow-ups and payer red tape. We started this company to fix that with experienced people, disciplined processes and honest reporting.\n\nToday our certified coders, billers and account managers work as an extension of each client\'s team, with one shared goal: every claim paid accurately and on time.',
-    storyImage: '',
+      'Our founders spent years inside physician practices watching good care go under-paid — a modifier missed here, an appeal that never got filed there, a payer that quietly changed its rules. We started this company to fix that, with people who know the work, processes we actually follow, and reporting you can check yourself.\n\nToday our coders, billers and account managers work as part of each client\'s team. One shared goal: every claim paid accurately and on time.',
+    storyImage: '/images/about/story-office.webp',
     mission: 'To protect the financial health of healthcare providers so they can spend their time and energy on patient care.',
     vision: 'To be the most trusted revenue cycle partner for independent practices, known for accuracy, transparency and results.',
     values: [
@@ -231,11 +231,11 @@ export const defaultSettings: SettingsMap = {
       { title: 'Accountability', text: 'Clear targets for every client, reviewed together every month.' },
       { title: 'Partnership', text: 'We succeed only when you do, which is why we are paid on collections.' },
     ],
-    ceoName: 'Your CEO Name',
-    ceoTitle: 'Founder & Chief Executive Officer',
+    ceoName: 'The Mediqor team',
+    ceoTitle: '',
     ceoPhoto: '',
     ceoMessage:
-      'When we started this company, our promise was simple: treat every client\'s revenue as carefully as if it were our own.\n\nHealthcare providers carry enough pressure. Billing should not be one more thing that keeps them up at night. Our team works every claim, every denial and every patient call with that in mind.\n\nThank you for considering us as your partner. We would be glad to show you what that promise looks like in practice.',
+      'When we started this company, the promise was simple: treat every client\'s revenue as carefully as if it were our own.\n\nProviders already carry enough pressure. Billing should not be the thing that keeps you up at night. So our team works every claim, every denial and every patient call as if the practice were ours.\n\nIf you are considering us, we would be glad to show you what that promise looks like in practice — starting with a straight answer about where your revenue is leaking.',
     foundedYear: '2014',
   },
   notifications: {
@@ -249,7 +249,7 @@ export const defaultSettings: SettingsMap = {
     title: 'Medical Billing & Revenue Cycle Management Services',
     description: 'End-to-end medical billing, coding, credentialing and denial management for physician practices, groups and clinics. Cleaner claims, faster payments, fewer denials.',
     keywords: ['medical billing', 'revenue cycle management', 'medical coding', 'credentialing', 'denial management', 'RCM services'],
-    ogImage: '',
+    ogImage: '/images/og-default.webp',
     googleVerification: '',
     gaId: '',
   },
