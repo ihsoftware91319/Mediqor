@@ -522,14 +522,14 @@ async function main() {
     return;
   }
 
-  await prisma.service.createMany({ data: services.map((s, i) => ({ ...s, order: i, featured: i < 8 })) });
+  await prisma.service.createMany({ data: services.map((s, i) => ({ ...s, image: `/images/services/${s.slug}.webp`, order: i, featured: i < 8 })) });
   await prisma.specialty.createMany({ data: specialties.map(([name, group], i) => ({ name, group, slug: slugify(name), order: i })) });
   await prisma.stat.createMany({ data: stats.map(([value, label], i) => ({ value, label, order: i })) });
   await prisma.faq.createMany({ data: faqs.map(([question, answer], i) => ({ question, answer, order: i })) });
   await prisma.certification.createMany({ data: certifications.map(([name, description], i) => ({ name, description, order: i })) });
   const now = Date.now();
   await prisma.post.createMany({
-    data: posts.map((p, i) => ({ ...p, published: true, author: 'Editorial Team', publishedAt: new Date(now - i * 9 * 86400000) })),
+    data: posts.map((p, i) => ({ ...p, cover: `/images/blog/${p.slug}.webp`, published: true, author: 'Editorial Team', publishedAt: new Date(now - i * 9 * 86400000) })),
   });
   // Sample job openings start unpublished so they never attract real applicants by accident.
   await prisma.job.createMany({ data: jobs.map((j, i) => ({ ...j, order: i, published: false })) });
