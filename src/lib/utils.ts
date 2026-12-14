@@ -25,6 +25,17 @@ export function formatDateTime(d: Date | string | null | undefined): string {
   return new Date(d).toLocaleString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 }
 
+/**
+ * ISO date, or undefined when empty/invalid. Cached rows come back from
+ * `unstable_cache` with dates already serialised to strings, so never call
+ * `.toISOString()` directly on a value that came out of the cache.
+ */
+export function isoDate(d: Date | string | null | undefined): string | undefined {
+  if (!d) return undefined;
+  const date = d instanceof Date ? d : new Date(d);
+  return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
+}
+
 export function telHref(phone: string): string {
   return `tel:${phone.replace(/[^\d+]/g, '')}`;
 }

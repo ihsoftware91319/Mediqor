@@ -8,7 +8,7 @@ import Prose from '@/components/site/Prose';
 import PostCard from '@/components/site/PostCard';
 import CtaBand from '@/components/site/CtaBand';
 import { getPost, getPosts, getSettings } from '@/lib/data';
-import { formatDate, readingTime, siteUrl } from '@/lib/utils';
+import { formatDate, isoDate, readingTime, siteUrl } from '@/lib/utils';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: p.metaTitle || p.title,
     description: p.metaDescription || p.excerpt,
     alternates: { canonical: `/blog/${p.slug}` },
-    openGraph: { type: 'article', title: p.title, description: p.excerpt, publishedTime: new Date(p.publishedAt || p.createdAt).toISOString(), images: p.cover ? [p.cover] : undefined },
+    openGraph: { type: 'article', title: p.title, description: p.excerpt, publishedTime: isoDate(p.publishedAt || p.createdAt), images: p.cover ? [p.cover] : undefined },
   };
 }
 
@@ -36,8 +36,8 @@ export default async function PostPage({ params }: Props) {
     '@type': 'BlogPosting',
     headline: p.title,
     description: p.excerpt,
-    datePublished: new Date(p.publishedAt || p.createdAt).toISOString(),
-    dateModified: new Date(p.updatedAt).toISOString(),
+    datePublished: isoDate(p.publishedAt || p.createdAt),
+    dateModified: isoDate(p.updatedAt),
     author: { '@type': 'Organization', name: p.author },
     publisher: { '@type': 'Organization', name: g.siteName },
     image: p.cover ? (/^https?:\/\//.test(p.cover) ? p.cover : siteUrl(p.cover)) : undefined,
@@ -48,9 +48,9 @@ export default async function PostPage({ params }: Props) {
     <>
       <PageHero crumbs={[{ label: 'Insights', href: '/blog' }, { label: p.title.length > 40 ? p.title.slice(0, 40) + '…' : p.title }]} title={p.title}>
         <div className="post-meta" style={{ color: 'var(--on-dark-2)', marginBottom: 16 }}>
-          {p.tags.map((t) => <span key={t} className="post-tag">{t}</span>)}
+          {(p.tags ?? []).map((t) => <span key={t} className="post-tag">{t}</span>)}
           <span>{formatDate(p.publishedAt || p.createdAt)}</span>
-          <span>· {readingTime(p.content)} min read</span>
+          <span>· {readingTime(p.content ?? '')} min read</span>
           <span>· {p.author}</span>
         </div>
       </PageHero>

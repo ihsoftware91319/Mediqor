@@ -5,7 +5,7 @@ import PageHero from '@/components/site/PageHero';
 import Prose from '@/components/site/Prose';
 import ApplicationForm from '@/components/site/ApplicationForm';
 import { getJob, getSettings } from '@/lib/data';
-import { siteUrl } from '@/lib/utils';
+import { isoDate, siteUrl } from '@/lib/utils';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -25,7 +25,7 @@ export default async function JobPage({ params }: Props) {
     '@type': 'JobPosting',
     title: j.title,
     description: j.description || j.summary,
-    datePosted: new Date(j.createdAt).toISOString(),
+    datePosted: isoDate(j.createdAt),
     employmentType: j.type.toUpperCase().replace(/[^A-Z]/g, '_'),
     hiringOrganization: { '@type': 'Organization', name: g.siteName, sameAs: siteUrl() },
     jobLocation: { '@type': 'Place', address: g.address },

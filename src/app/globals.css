@@ -446,12 +446,17 @@ h1, h2, h3 { text-wrap: balance; }
 .nav-item:hover > button, .nav-item:focus-within > button { color: var(--navy-900); background: var(--line-soft); }
 .nav-item:hover > button svg, .nav-item:focus-within > button svg { transform: rotate(180deg); }
 .mega {
-  position: absolute; top: calc(100% + 10px); left: 50%; transform: translate(-50%, 6px); width: 720px;
+  position: absolute; top: calc(100% + 10px); left: 0; transform: translate(0, 6px);
+  width: min(720px, calc(100vw - 40px));
   background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow-lg); padding: 16px;
   display: grid; grid-template-columns: 1fr 1fr; gap: 4px; opacity: 0; visibility: hidden; transition: opacity 0.2s, transform 0.2s, visibility 0.2s;
 }
 .mega::before { content: ''; position: absolute; top: -12px; left: 0; right: 0; height: 12px; }
-.nav-item:hover .mega, .nav-item:focus-within .mega { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+.nav-item:hover .mega, .nav-item:focus-within .mega { opacity: 1; visibility: visible; transform: translate(0, 0); }
+/* Suppressed right after a service is clicked so the panel never lingers on the next page. */
+.nav-item.mega-closed:hover .mega,
+.nav-item.mega-closed:focus-within .mega,
+.nav-item.mega-closed .mega { opacity: 0; visibility: hidden; pointer-events: none; transform: translate(0, 6px); }
 .mega a { display: flex !important; gap: 12px; padding: 12px !important; border-radius: 12px; align-items: flex-start; }
 .mega a:hover { background: var(--surface-alt) !important; }
 .mega .icon-box { width: 38px; height: 38px; margin: 0; border-radius: 10px; flex: none; }
@@ -760,3 +765,43 @@ a.chip { cursor: pointer; }
 .float-card.fc-2 { left: 46%; top: 0; right: auto; bottom: auto; }
 .float-card.fc-3 { right: 22px; bottom: -4px; left: auto; top: auto; }
 @media (max-width: 1080px) { .dash-wrap { padding-left: 0; } .float-card.fc-1 { left: 0; } }
+
+/* ===================================================================== */
+/* v4: mobile menu + small-screen polish                                 */
+/* ===================================================================== */
+
+/* Mobile "Services" row with a chevron that expands the service list */
+.mobile-nav .m-row { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line-soft); }
+.mobile-nav .m-row > a { flex: 1; border-bottom: 0; padding: 16px 4px; }
+.mobile-nav .m-row-toggle {
+  display: grid; place-items: center; width: 44px; height: 44px; flex: none;
+  background: none; border: 0; border-radius: 10px; color: var(--ink);
+}
+.mobile-nav .m-row-toggle:hover { background: var(--line-soft); }
+.mobile-nav .m-row-toggle svg { width: 18px; height: 18px; transition: transform 0.2s ease; }
+.mobile-nav .m-row-toggle.open svg { transform: rotate(180deg); }
+.mobile-nav .sub { display: none; }
+.mobile-nav .sub.open { display: block; }
+.mobile-nav .sub a { padding: 12px 4px 12px 16px; font-size: 0.98rem; font-weight: 500; }
+.mobile-nav .sub a:last-child { color: var(--teal-600); font-weight: 600; }
+.mobile-nav { overscroll-behavior: contain; }
+@media (max-width: 1080px) {
+  .mobile-nav { padding-bottom: max(80px, calc(env(safe-area-inset-bottom) + 24px)); }
+}
+
+/* 16px form fields stop iOS from zooming the page when a field is tapped */
+@media (max-width: 720px) {
+  .input-group input, .input-group select, .input-group textarea,
+  .hero-form input, .hero-form select, .hero-form textarea { font-size: 16px; }
+  .container { padding: 0 18px; }
+  .page-hero h1, .section-head h2 { font-size: clamp(1.7rem, 7vw, 2.3rem); }
+  .article-wrap { max-width: 100%; }
+  .share { row-gap: 14px; }
+  .share a { width: 44px; height: 44px; }
+  .crumbs { flex-wrap: wrap; line-height: 1.7; }
+}
+
+/* Keep the bottom-right floating button clear of the cookie bar on phones */
+@media (max-width: 720px) {
+  .wa-float { width: 52px; height: 52px; bottom: max(20px, env(safe-area-inset-bottom)); }
+}
