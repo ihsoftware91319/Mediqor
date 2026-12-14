@@ -25,7 +25,11 @@
   --shadow-lg: 0 30px 60px -20px color-mix(in srgb, var(--navy-900) 35%, transparent);
   --font: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-display: 'Plus Jakarta Sans', var(--font);
-  --container: 1200px;
+  /* Page width, Airbnb-style: content spreads across wide screens, and the side
+     padding steps up with the screen (24px phones, 40px tablets, 80px desktops).
+     Text blocks keep their own reading widths (.section-head, .prose, .page-body). */
+  --container: 1760px;
+  --gutter: 24px;
   --accent-ink: #061a33;
   --on-dark: #c7d4e6;
   --on-dark-2: #b4c4da;
@@ -67,7 +71,9 @@ button { font: inherit; cursor: pointer; }
 
 :focus-visible { outline: 3px solid var(--teal-400); outline-offset: 2px; border-radius: 4px; }
 
-.container { width: 100%; max-width: var(--container); margin: 0 auto; padding: 0 24px; }
+.container { width: 100%; max-width: var(--container); margin: 0 auto; padding: 0 var(--gutter); }
+@media (min-width: 744px) { :root { --gutter: 40px; } }
+@media (min-width: 1128px) { :root { --gutter: 80px; } }
 .section { padding: 96px 0; }
 .section-alt { background: var(--surface-alt); }
 .section-dark { background: var(--navy-900); color: var(--on-dark); }
@@ -390,7 +396,7 @@ input[type='range'] { width: 100%; accent-color: var(--teal-600); height: 6px; }
 @media (max-width: 1080px) {
   .nav, .header-cta .btn-outline { display: none; }
   .menu-toggle { display: grid; }
-  .mobile-nav { display: block; position: fixed; inset: 76px 0 0; background: #fff; padding: 20px 24px 32px; transform: translateX(100%); transition: transform 0.3s ease; overflow-y: auto; z-index: 49; border-top: 1px solid var(--line); }
+  .mobile-nav { display: block; position: fixed; inset: 76px 0 0; background: #fff; padding: 20px var(--gutter) 32px; transform: translateX(100%); transition: transform 0.3s ease; overflow-y: auto; z-index: 49; border-top: 1px solid var(--line); }
   .mobile-nav.open { transform: none; }
   .mobile-nav a { display: block; padding: 16px 4px; border-bottom: 1px solid var(--line-soft); font-weight: 600; color: var(--ink); font-size: 1.05rem; }
   .mobile-nav .btn { margin-top: 24px; }
@@ -404,7 +410,6 @@ input[type='range'] { width: 100%; accent-color: var(--teal-600); height: 6px; }
   .service-row { gap: 24px; }
 }
 @media (max-width: 720px) {
-  .container { padding: 0 16px; }
   .section { padding: 72px 0; }
   .topbar .hide-sm { display: none; }
   .topbar .container { justify-content: center; }
@@ -534,7 +539,10 @@ h1, h2, h3 { text-wrap: balance; }
 .prose th, .prose td { border: 1px solid var(--line); padding: 10px 12px; text-align: left; }
 
 /* Service detail */
-.detail-grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 64px; align-items: start; }
+/* Content and sidebar share the width roughly 2:1 (like a listing page and its booking card),
+   so on wide screens the sidebar grows instead of leaving a gap beside the text. */
+.detail-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr); gap: clamp(48px, 5vw, 96px); align-items: start; }
+@media (min-width: 1440px) { .detail-grid .prose { max-width: 80ch; } }
 .aside-card { position: sticky; top: 100px; background: var(--surface-alt); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 28px; }
 .aside-card h3 { font-size: 1.05rem; }
 .aside-list { display: grid; gap: 4px; margin-bottom: 24px; }
@@ -793,7 +801,6 @@ a.chip { cursor: pointer; }
 @media (max-width: 720px) {
   .input-group input, .input-group select, .input-group textarea,
   .hero-form input, .hero-form select, .hero-form textarea { font-size: 16px; }
-  .container { padding: 0 18px; }
   .page-hero h1, .section-head h2 { font-size: clamp(1.7rem, 7vw, 2.3rem); }
   .article-wrap { max-width: 100%; }
   .share { row-gap: 14px; }
