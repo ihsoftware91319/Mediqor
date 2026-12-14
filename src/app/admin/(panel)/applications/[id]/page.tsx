@@ -34,7 +34,7 @@ export default async function ApplicationPage({ params }: { params: Promise<{ id
               <dt>Position</dt><dd>{a.jobTitle}</dd>
               <dt>Email</dt><dd>{a.email}</dd>
               <dt>Phone</dt><dd>{a.phone}</dd>
-              {a.linkedin && (<><dt>LinkedIn</dt><dd><a href={a.linkedin} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--a-accent)' }}>{a.linkedin}</a></dd></>)}
+              {a.linkedin && (<><dt>LinkedIn</dt><dd>{/^https?:\/\//i.test(a.linkedin) ? <a href={a.linkedin} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--a-accent)' }}>{a.linkedin}</a> : a.linkedin}</dd></>)}
               <dt>Resume</dt><dd>{a.resumeName || '—'}</dd>
               <dt>Received</dt><dd>{formatDateTime(a.createdAt)}</dd>
             </dl>

@@ -34,16 +34,26 @@ function hotp(secret: string, counter: number): string {
   return String(code % 1_000_000).padStart(6, '0');
 }
 
-/** Accepts the current code and one step either side to allow for clock drift. */
-export function verifyTotp(secret: string, code: string): boolean {
+/**
+ * Accepts the current code and one step either side to allow for clock drift.
+ * Returns the time step the code belongs to (so callers can refuse a code that
+ * was already used), or null when the code is wrong. Steps at or before
+ * `lastStep` are rejected.
+ */
+export function matchTotp(secret: string, code: string, lastStep?: number | null): number | null {
   const c = code.replace(/\D/g, '');
-  if (c.length !== 6) return false;
+  if (c.length !== 6) return null;
   const step = Math.floor(Date.now() / 30000);
   for (const d of [-1, 0, 1]) {
-    const expected = hotp(secret, step + d);
-    if (crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(c))) return true;
+    const s = step + d;
+    if (lastStep != null && s <= lastStep) continue;
+    if (crypto.timingSafeEqual(Buffer.from(hotp(secret, s)), Buffer.from(c))) return s;
   }
-  return false;
+  return null;
+}
+
+export function verifyTotp(secret: string, code: string): boolean {
+  return matchTotp(secret, code) !== null;
 }
 
 export function otpauthUrl(secret: string, account: string, issuer: string): string {

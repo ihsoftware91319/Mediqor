@@ -1,12 +1,14 @@
 'use server';
 
+import { unlink } from 'node:fs/promises';
+import { after } from 'next/server';
 import { z } from 'zod';
 import { prisma } from '@/lib/db';
 import { rateLimit } from '@/lib/rate-limit';
 import { clientIp } from '@/lib/request';
 import { notify, autoReply } from '@/lib/mail';
 import { getSettings } from '@/lib/data';
-import { saveResume } from '@/lib/storage';
+import { privatePath, saveResume } from '@/lib/storage';
 
 export type FormState = { ok: boolean; message: string; errors?: Record<string, string> };
 
@@ -24,6 +26,25 @@ const leadSchema = z.object({
   message: str(4000),
   source: str(300),
 });
+
+/**
+ * The visitor's first name, reduced to letters, apostrophes and hyphens. It is
+ * put into an email sent to whatever address was typed in the form, so it must
+ * not be able to carry links or other text from a stranger.
+ */
+function firstName(name: string): string {
+  const first = name.trim().split(/\s+/)[0] || '';
+  return first.replace(/[^\p{L}\p{M}'’-]/gu, '').slice(0, 40) || 'there';
+}
+
+/**
+ * Auto-replies go to an address the visitor typed, so anyone could use the forms
+ * to send our email to someone else. Limit each address to one reply a day, and
+ * cap the total, so the site cannot be used to flood a mailbox.
+ */
+function mayAutoReply(email: string): boolean {
+  return rateLimit(`autoreply:${email.toLowerCase()}`, 1, 24 * 60 * 60 * 1000) && rateLimit('autoreply:all', 100, 60 * 60 * 1000);
+}
 
 function fieldErrors(err: z.ZodError) {
   const out: Record<string, string> = {};
@@ -55,15 +76,22 @@ export async function submitLead(_prev: FormState, formData: FormData): Promise<
   }
 
   const label = d.type === 'audit' ? 'Free audit request' : d.type === 'meeting' ? 'Meeting request' : 'New enquiry';
-  void notify(`${label}: ${d.name}${d.company ? ` (${d.company})` : ''}`, {
-    Name: d.name, Email: d.email, Phone: d.phone, Practice: d.company, Specialty: d.specialty,
-    Providers: d.providers, Service: d.service, Message: d.message, Page: d.source,
+  const { notifications: n, general: g } = await getSettings();
+  const first = firstName(d.name);
+  const replyAllowed = mayAutoReply(d.email);
+  // Emails are sent after the response, so the visitor is not kept waiting. `after`
+  // keeps serverless functions (Vercel) alive until they finish, unlike a bare promise.
+  after(async () => {
+    await notify(`${label}: ${d.name}${d.company ? ` (${d.company})` : ''}`, {
+      Name: d.name, Email: d.email, Phone: d.phone, Practice: d.company, Specialty: d.specialty,
+      Providers: d.providers, Service: d.service, Message: d.message, Page: d.source,
+    });
+    if (replyAllowed) {
+      await autoReply(d.email, n.autoReplySubject, n.autoReplyBody.replace(/\{name\}/g, first), { company: g.siteName + (g.nameSuffix ? ` ${g.nameSuffix}` : ''), phone: g.phone, email: g.email });
+    }
   });
 
-  const { notifications: n, general: g } = await getSettings();
-  void autoReply(d.email, n.autoReplySubject, n.autoReplyBody.replace(/\{name\}/g, d.name.split(' ')[0]), { company: g.siteName + (g.nameSuffix ? ` ${g.nameSuffix}` : ''), phone: g.phone, email: g.email });
-
-  return { ok: true, message: `Thank you, ${d.name.split(' ')[0]}! Your request has been received. A specialist will contact you within one business day.` };
+  return { ok: true, message: `Thank you, ${first}! Your request has been received. A specialist will contact you within one business day.` };
 }
 
 const applicationSchema = z.object({
@@ -71,7 +99,18 @@ const applicationSchema = z.object({
   name: z.string().trim().min(2, 'Please enter your full name.').max(120),
   email: z.string().trim().email('Please enter a valid email address.').max(200),
   phone: z.string().trim().min(7, 'Please enter a valid phone number.').max(40),
-  linkedin: str(300),
+  linkedin: str(300)
+    // Accept "linkedin.com/in/name" as well as a full link, but only ever store http(s) links.
+    .transform((v) => (v && !/^[a-z][a-z0-9+.-]*:/i.test(v) ? `https://${v.replace(/^\/+/, '')}` : v))
+    .refine((v) => {
+      if (!v) return true;
+      try {
+        const u = new URL(v);
+        return (u.protocol === 'https:' || u.protocol === 'http:') && u.hostname.includes('.');
+      } catch {
+        return false;
+      }
+    }, 'Please enter a valid link, e.g. https://www.linkedin.com/in/your-name'),
   coverLetter: str(6000),
 });
 
@@ -102,21 +141,35 @@ export async function submitApplication(_prev: FormState, formData: FormData): P
     return { ok: false, message: (e as Error).message, errors: { resume: (e as Error).message } };
   }
 
-  await prisma.application.create({
-    data: {
-      jobId: job?.id ?? null,
-      jobTitle: job?.title ?? 'General application',
-      name: d.name, email: d.email, phone: d.phone, linkedin: d.linkedin || null, coverLetter: d.coverLetter,
-      resumeFile: saved.stored, resumeName: saved.original, resumeData: saved.data ? new Uint8Array(saved.data) : null, resumeMime: saved.mime,
-    },
-  });
-
-  void notify(`New job application: ${d.name} – ${job?.title ?? 'General application'}`, {
-    Name: d.name, Email: d.email, Phone: d.phone, LinkedIn: d.linkedin, Position: job?.title ?? 'General application',
-  });
+  try {
+    await prisma.application.create({
+      data: {
+        jobId: job?.id ?? null,
+        jobTitle: job?.title ?? 'General application',
+        name: d.name, email: d.email, phone: d.phone, linkedin: d.linkedin || null, coverLetter: d.coverLetter,
+        resumeFile: saved.stored, resumeName: saved.original, resumeData: saved.data ? new Uint8Array(saved.data) : null, resumeMime: saved.mime,
+      },
+    });
+  } catch (e) {
+    console.error('[application] save failed', e);
+    // Don't leave a resume on disk that no application points to.
+    const orphan = saved.stored ? privatePath(saved.stored) : null;
+    if (orphan) await unlink(orphan).catch(() => {});
+    return { ok: false, message: 'Something went wrong on our side. Please try again in a few minutes.' };
+  }
 
   const { notifications: n, general: g } = await getSettings();
-  void autoReply(d.email, n.applicationReplySubject, n.applicationReplyBody.replace(/\{name\}/g, d.name.split(' ')[0]).replace(/\{position\}/g, job?.title ?? 'open'), { company: g.siteName + (g.nameSuffix ? ` ${g.nameSuffix}` : ''), phone: g.phone, email: g.email });
+  const first = firstName(d.name);
+  const position = job?.title ?? 'General application';
+  const replyAllowed = mayAutoReply(d.email);
+  after(async () => {
+    await notify(`New job application: ${d.name} – ${position}`, {
+      Name: d.name, Email: d.email, Phone: d.phone, LinkedIn: d.linkedin, Position: position,
+    });
+    if (replyAllowed) {
+      await autoReply(d.email, n.applicationReplySubject, n.applicationReplyBody.replace(/\{name\}/g, first).replace(/\{position\}/g, job?.title ?? 'open'), { company: g.siteName + (g.nameSuffix ? ` ${g.nameSuffix}` : ''), phone: g.phone, email: g.email });
+    }
+  });
 
-  return { ok: true, message: `Thank you, ${d.name.split(' ')[0]}! Your application has been received. Our HR team will contact you if your profile matches.` };
+  return { ok: true, message: `Thank you, ${first}! Your application has been received. Our HR team will contact you if your profile matches.` };
 }
