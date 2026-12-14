@@ -6,11 +6,23 @@ import { defaultSettings, type SettingsMap } from './settings-schema';
 export const CONTENT_TAG = 'content';
 const opts = { tags: [CONTENT_TAG], revalidate: 3600 };
 
+/* The Next data cache is shared across deployments, so rows cached by an older
+ * build can keep being served for up to the revalidate window even after the
+ * database has changed (a migration, a seed, or the content-refresh script that
+ * runs during the build). Scoping every cache key to the running deployment
+ * means each release starts from fresh rows. Editing content in the admin panel
+ * still takes effect immediately, because those actions call revalidateTag. */
+const BUILD_ID =
+  process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 12) ||
+  process.env.VERCEL_DEPLOYMENT_ID ||
+  'local';
+const key = (name: string) => [name, BUILD_ID];
+
 // Only the raw rows are cached. Defaults are merged on every read, so new settings
 // added in an update always exist even if an older cached copy is still around.
 const getSettingRows = unstable_cache(
   async () => (await prisma.setting.findMany()).map((r) => ({ key: r.key, value: r.value })),
-  ['settings-rows-v2'],
+  key('settings-rows'),
   opts,
 );
 
@@ -18,9 +30,9 @@ export async function getSettings(): Promise<SettingsMap> {
   const rows = await getSettingRows();
   const out = structuredClone(defaultSettings) as SettingsMap;
   for (const row of rows) {
-    const key = row.key as keyof SettingsMap;
-    if (key in out && row.value && typeof row.value === 'object' && !Array.isArray(row.value)) {
-      Object.assign(out[key], row.value as object);
+    const section = row.key as keyof SettingsMap;
+    if (section in out && row.value && typeof row.value === 'object' && !Array.isArray(row.value)) {
+      Object.assign(out[section], row.value as object);
     }
   }
   return out;
@@ -28,45 +40,45 @@ export async function getSettings(): Promise<SettingsMap> {
 
 export const getServices = unstable_cache(
   () => prisma.service.findMany({ where: { published: true }, orderBy: [{ order: 'asc' }, { createdAt: 'asc' }] }),
-  ['services'],
+  key('services'),
   opts,
 );
 
 export const getService = unstable_cache(
   (slug: string) => prisma.service.findFirst({ where: { slug, published: true } }),
-  ['service'],
+  key('service'),
   opts,
 );
 
 export const getSpecialties = unstable_cache(
   () => prisma.specialty.findMany({ where: { published: true }, orderBy: [{ order: 'asc' }, { name: 'asc' }] }),
-  ['specialties'],
+  key('specialties'),
   opts,
 );
 
-export const getStats = unstable_cache(() => prisma.stat.findMany({ orderBy: { order: 'asc' } }), ['stats'], opts);
+export const getStats = unstable_cache(() => prisma.stat.findMany({ orderBy: { order: 'asc' } }), key('stats'), opts);
 
 export const getFaqs = unstable_cache(
   () => prisma.faq.findMany({ where: { published: true }, orderBy: [{ order: 'asc' }, { createdAt: 'asc' }] }),
-  ['faqs'],
+  key('faqs'),
   opts,
 );
 
 export const getTestimonials = unstable_cache(
   () => prisma.testimonial.findMany({ where: { published: true }, orderBy: [{ order: 'asc' }, { createdAt: 'desc' }] }),
-  ['testimonials'],
+  key('testimonials'),
   opts,
 );
 
 export const getTeam = unstable_cache(
   () => prisma.teamMember.findMany({ where: { published: true }, orderBy: [{ order: 'asc' }, { createdAt: 'asc' }] }),
-  ['team'],
+  key('team'),
   opts,
 );
 
 export const getCertifications = unstable_cache(
   () => prisma.certification.findMany({ where: { published: true }, orderBy: [{ order: 'asc' }, { createdAt: 'asc' }] }),
-  ['certifications'],
+  key('certifications'),
   opts,
 );
 
@@ -78,52 +90,52 @@ export const getPosts = unstable_cache(
       take,
       select: { id: true, slug: true, title: true, excerpt: true, cover: true, author: true, tags: true, publishedAt: true, createdAt: true, content: true },
     }),
-  ['posts'],
+  key('posts'),
   // Short cache so scheduled posts appear within a few minutes of their publish time.
   { tags: [CONTENT_TAG], revalidate: 300 },
 );
 
 export const getPost = unstable_cache(
   (slug: string) => prisma.post.findFirst({ where: { slug, published: true, OR: [{ publishedAt: null }, { publishedAt: { lte: new Date() } }] } }),
-  ['post'],
+  key('post'),
   { tags: [CONTENT_TAG], revalidate: 300 },
 );
 
 export const getJobs = unstable_cache(
   () => prisma.job.findMany({ where: { published: true }, orderBy: [{ order: 'asc' }, { createdAt: 'desc' }] }),
-  ['jobs'],
+  key('jobs'),
   opts,
 );
 
 export const getJob = unstable_cache(
   (slug: string) => prisma.job.findFirst({ where: { slug, published: true } }),
-  ['job'],
+  key('job'),
   opts,
 );
 
-export const getPage = unstable_cache((slug: string) => prisma.page.findUnique({ where: { slug } }), ['page'], opts);
+export const getPage = unstable_cache((slug: string) => prisma.page.findUnique({ where: { slug } }), key('page'), opts);
 
 export const getPages = unstable_cache(
   () => prisma.page.findMany({ select: { slug: true, title: true, updatedAt: true }, orderBy: { title: 'asc' } }),
-  ['pages'],
+  key('pages'),
   opts,
 );
 
 export const getCaseStudies = unstable_cache(
   () => prisma.caseStudy.findMany({ where: { published: true }, orderBy: [{ order: 'asc' }, { createdAt: 'desc' }] }),
-  ['case-studies'],
+  key('case-studies'),
   opts,
 );
 
 export const getCaseStudy = unstable_cache(
   (slug: string) => prisma.caseStudy.findFirst({ where: { slug, published: true } }),
-  ['case-study'],
+  key('case-study'),
   opts,
 );
 
 export const getSpecialty = unstable_cache(
   (slug: string) => prisma.specialty.findFirst({ where: { slug, published: true } }),
-  ['specialty'],
+  key('specialty'),
   opts,
 );
 
