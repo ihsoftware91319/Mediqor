@@ -49,9 +49,9 @@ export default async function SpecialtyPage({ params }: Props) {
 
   return (
     <>
-      <PageHero crumbs={[{ label: 'Specialties', href: '/specialties' }, { label: s.name }]} title={`${s.name} medical billing services`} text={s.intro || d.intro} />
+      <PageHero crumbs={[{ label: 'Specialties', href: '/specialties' }, { label: s.name }]} title={`${s.name} medical billing services`} width="detail" text={s.intro || d.intro} />
       <section className="section">
-        <div className="container detail-grid">
+        <div className="container container--detail detail-grid">
           <article>
             <h2 style={{ fontSize: '1.6rem' }}>What we handle for {s.name.toLowerCase()} practices</h2>
             <ul className="feature-grid">{d.points.map((p) => <li key={p}><CheckCircle2 />{p}</li>)}</ul>

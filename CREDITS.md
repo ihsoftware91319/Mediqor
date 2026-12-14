@@ -23,9 +23,9 @@ attribution required. They are self-hosted, resized and converted to WebP.
 | `services/practice-management.webp` | https://www.pexels.com/photo/8459996/ |
 | `services/compliance-and-audits.webp` | https://www.pexels.com/photo/6129205/ |
 | `services/reporting-and-analytics.webp` | https://www.pexels.com/photo/95916/ |
-| `blog/top-reasons-medical-claims-get-denied.webp` | https://www.pexels.com/photo/6919752/ |
-| `blog/in-house-vs-outsourced-medical-billing.webp` | https://www.pexels.com/photo/6129142/ |
-| `blog/key-revenue-cycle-kpis.webp` | https://www.pexels.com/photo/8068691/ |
+| `blog/top-reasons-medical-claims-get-denied-v2.webp` | https://www.pexels.com/photo/7163947/ |
+| `blog/in-house-vs-outsourced-medical-billing-v2.webp` | https://www.pexels.com/photo/8866761/ |
+| `blog/key-revenue-cycle-kpis-v2.webp` | https://www.pexels.com/photo/669612/ |
 | `home/hero-team.webp` | https://www.pexels.com/photo/4269274/ |
 | `about/team-note.webp` | https://www.pexels.com/photo/17515225/ |
 

@@ -118,6 +118,7 @@ async function main() {
   }
 
   changed += await fillImagesOnce();
+  changed += await setMatchedBlogCoversOnce();
 
   console.log(`\n${changed} row(s) ${APPLY ? 'updated' : 'would be updated'}.`);
   if (!APPLY) console.log('Run again with --apply to write them.');
@@ -155,7 +156,7 @@ async function fillImagesOnce(): Promise<number> {
   for (const slug of postCoverSlugs) {
     const row = await prisma.post.findUnique({ where: { slug } });
     if (!row || row.cover) continue;
-    if (APPLY) await prisma.post.update({ where: { slug }, data: { cover: `/images/blog/${slug}.webp` } });
+    if (APPLY) await prisma.post.update({ where: { slug }, data: { cover: `/images/blog/${slug}-v2.webp` } });
     console.log(`update post ${slug} (cover)`);
     changed++;
   }
@@ -170,6 +171,34 @@ async function fillImagesOnce(): Promise<number> {
   }
   if (APPLY) {
     const value = { steps: [...done, IMAGES_STEP] };
+    await prisma.setting.upsert({ where: { key: 'contentRefresh' }, create: { key: 'contentRefresh', value }, update: { value } });
+  }
+  return changed;
+}
+
+/* Dec 2026: the three starter articles get covers that match their content. This replaces
+ * whatever cover they had (placeholder uploads included), but only once: a cover set in
+ * the admin after this has run is kept. */
+const MATCHED_COVERS_STEP = 'blog-covers-matched-2026-12';
+
+async function setMatchedBlogCoversOnce(): Promise<number> {
+  const marker = await prisma.setting.findUnique({ where: { key: 'contentRefresh' } });
+  const done = (marker?.value as { steps?: string[] } | null)?.steps ?? [];
+  if (done.includes(MATCHED_COVERS_STEP)) {
+    console.log('skip   matched blog covers (already applied once)');
+    return 0;
+  }
+  let changed = 0;
+  for (const slug of postCoverSlugs) {
+    const cover = `/images/blog/${slug}-v2.webp`;
+    const row = await prisma.post.findUnique({ where: { slug } });
+    if (!row || row.cover === cover) continue;
+    if (APPLY) await prisma.post.update({ where: { slug }, data: { cover } });
+    console.log(`update post ${slug} (matching cover, was ${row.cover || 'empty'})`);
+    changed++;
+  }
+  if (APPLY) {
+    const value = { steps: [...done, MATCHED_COVERS_STEP] };
     await prisma.setting.upsert({ where: { key: 'contentRefresh' }, create: { key: 'contentRefresh', value }, update: { value } });
   }
   return changed;
