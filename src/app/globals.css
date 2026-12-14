@@ -72,6 +72,10 @@ button { font: inherit; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--teal-400); outline-offset: 2px; border-radius: 4px; }
 
 .container { width: 100%; max-width: var(--container); margin: 0 auto; padding: 0 var(--gutter); }
+.container--article { max-width: calc(760px + 2 * var(--gutter)); }
+.container--page { max-width: calc(820px + 2 * var(--gutter)); }
+/* Detail pages (service, specialty, job) use a listing-page width, like Airbnb's room pages. */
+.container--detail { max-width: calc(1120px + 2 * var(--gutter)); }
 @media (min-width: 744px) { :root { --gutter: 40px; } }
 @media (min-width: 1128px) { :root { --gutter: 80px; } }
 .section { padding: 96px 0; }
@@ -236,6 +240,8 @@ button { font: inherit; cursor: pointer; }
 .grid { display: grid; gap: 24px; }
 .grid-4 { grid-template-columns: repeat(4, 1fr); }
 .grid-3 { grid-template-columns: repeat(3, 1fr); }
+/* Two cards in a three-column row leave a hole; let them share the row instead. */
+@media (min-width: 1081px) { .grid-3.fill-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .grid-2 { grid-template-columns: repeat(2, 1fr); }
 
 .card {
@@ -317,7 +323,7 @@ input[type='range'] { width: 100%; accent-color: var(--teal-600); height: 6px; }
 }
 .cta-box h2 { color: #fff; margin-bottom: 12px; }
 .cta-box p { font-size: 1.08rem; margin: 0; }
-.cta-actions { display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
+.cta-actions { display: flex; flex-direction: column; gap: 12px; align-items: stretch; width: 100%; max-width: 360px; justify-self: end; }
 
 /* Page hero */
 .page-hero { background: var(--navy-900); color: var(--on-dark-2); padding: 80px 0 88px; position: relative; overflow: hidden; }
@@ -401,6 +407,7 @@ input[type='range'] { width: 100%; accent-color: var(--teal-600); height: 6px; }
   .mobile-nav a { display: block; padding: 16px 4px; border-bottom: 1px solid var(--line-soft); font-weight: 600; color: var(--ink); font-size: 1.05rem; }
   .mobile-nav .btn { margin-top: 24px; }
   .hero .container, .split, .calc, .contact-grid, .cta-box, .service-row { grid-template-columns: 1fr; }
+  .cta-actions { justify-self: start; }
   .hero .container { gap: 56px; }
   .float-card { left: 16px; }
   .grid-4, .steps, .badges { grid-template-columns: repeat(2, 1fr); }
@@ -426,6 +433,7 @@ input[type='range'] { width: 100%; accent-color: var(--teal-600); height: 6px; }
   .float-card { display: none; }
   .calc-form, .calc-result, .form-card { padding: 28px 22px; }
   .cta-box { padding: 40px 24px; border-radius: 20px; }
+  .cta-actions { max-width: none; }
   .compare-row { grid-template-columns: 1.2fr 1fr 1fr; font-size: 0.82rem; }
   .compare-row > div { padding: 12px 10px; }
   .hero-actions .btn { flex: 1 1 100%; }
@@ -504,7 +512,7 @@ h1, h2, h3 { text-wrap: balance; }
 .team-card p { color: var(--muted); font-size: 0.92rem; margin: 0; }
 
 /* CEO message */
-.ceo { display: grid; grid-template-columns: 340px 1fr; gap: 56px; align-items: center; }
+.ceo { display: grid; grid-template-columns: 340px 1fr; gap: 56px; align-items: center; max-width: calc(1120px + 2 * var(--gutter)); }
 .ceo-photo { aspect-ratio: 4 / 5; border-radius: var(--radius-lg); overflow: hidden; position: relative; background: linear-gradient(160deg, var(--navy-800), var(--navy-950)); display: grid; place-items: center; color: var(--teal-400); font-family: var(--font-display); font-weight: 800; font-size: 4rem; }
 .ceo-photo img { object-fit: cover; }
 .ceo-sign { margin-top: 24px; }
@@ -539,10 +547,10 @@ h1, h2, h3 { text-wrap: balance; }
 .prose th, .prose td { border: 1px solid var(--line); padding: 10px 12px; text-align: left; }
 
 /* Service detail */
-/* Content and sidebar share the width roughly 2:1 (like a listing page and its booking card),
-   so on wide screens the sidebar grows instead of leaving a gap beside the text. */
-.detail-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr); gap: clamp(48px, 5vw, 96px); align-items: start; }
-@media (min-width: 1440px) { .detail-grid .prose { max-width: 80ch; } }
+/* Fixed sidebar, like a listing page and its booking card. The page itself is capped by .container--detail,
+   so the text column stays at a readable width and the prose can fill it. */
+.detail-grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 64px; align-items: start; }
+.detail-grid .prose { max-width: none; }
 .aside-card { position: sticky; top: 100px; background: var(--surface-alt); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 28px; }
 .aside-card h3 { font-size: 1.05rem; }
 .aside-list { display: grid; gap: 4px; margin-bottom: 24px; }
@@ -666,10 +674,10 @@ html, body { overflow-x: clip; }
 /* Rotating word */
 .rotator { display: inline-grid; vertical-align: bottom; color: var(--teal-400); }
 .hero--light .rotator { color: var(--teal-600); }
-.rotator em { grid-area: 1 / 1; font-style: normal; white-space: nowrap; opacity: 0; transform: translateY(0.45em); transition: opacity 0.45s ease, transform 0.45s ease; }
-.rotator em.on { opacity: 1; transform: none; }
-.rotator em.out { opacity: 0; transform: translateY(-0.45em); }
-.rotator em:first-of-type:not(.on):not(.out) { }
+/* The old word fades out in place first, then the new one comes in, so the two never overlap. */
+.rotator em { grid-area: 1 / 1; font-style: normal; white-space: nowrap; opacity: 0; transform: translateY(0.2em); transition: opacity 0.3s ease, transform 0.3s ease; }
+.rotator em.on { opacity: 1; transform: none; transition-delay: 0.22s; }
+.rotator em.out { opacity: 0; transform: none; transition-duration: 0.2s; transition-delay: 0s; }
 @media (prefers-reduced-motion: reduce) { .rotator em { transition: none; } .hero-glow, .line-draw { animation: none !important; } }
 
 /* Ghost button that works on both hero tones */

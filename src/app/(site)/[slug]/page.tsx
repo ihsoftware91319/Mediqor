@@ -18,9 +18,9 @@ export default async function CmsPage({ params }: Props) {
   if (!p) notFound();
   return (
     <>
-      <PageHero crumbs={[{ label: p.title }]} title={p.title} text={`Last updated ${formatDate(p.updatedAt)}`} />
+      <PageHero crumbs={[{ label: p.title }]} title={p.title} text={`Last updated ${formatDate(p.updatedAt)}`} width="page" />
       <section className="section">
-        <div className="container"><div className="page-body"><Prose md={p.content} /></div></div>
+        <div className="container container--page"><div className="page-body"><Prose md={p.content} /></div></div>
       </section>
     </>
   );
