@@ -1,13 +1,14 @@
 import Link from 'next/link';
-import { Inbox, FileUser, Newspaper, Layers, ArrowRight, TrendingUp, Plus, Settings } from 'lucide-react';
+import { Inbox, FileUser, Newspaper, Layers, ArrowRight, TrendingUp, Plus, Settings, CircleAlert } from 'lucide-react';
 import { prisma } from '@/lib/db';
 import { requireUser } from '@/lib/auth';
 import { formatDateTime } from '@/lib/utils';
 
 export const metadata = { title: 'Dashboard' };
 
-export default async function Dashboard() {
-  const user = await requireUser();
+export default async function Dashboard({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  const [user, sp] = await Promise.all([requireUser(), searchParams]);
+  const isAdmin = user.role === 'ADMIN';
   const since = new Date(Date.now() - 30 * 86400000);
   const [newLeads, leads30, totalLeads, newApps, posts, services, recentLeads, recentApps] = await Promise.all([
     prisma.lead.count({ where: { status: 'NEW' } }),
@@ -29,9 +30,12 @@ export default async function Dashboard() {
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <Link href="/admin/content/posts/new" className="a-btn"><Plus />New article</Link>
-          <Link href="/admin/settings" className="a-btn"><Settings />Site settings</Link>
+          {isAdmin && <Link href="/admin/settings" className="a-btn"><Settings />Site settings</Link>}
         </div>
       </div>
+      {sp.error === 'forbidden' && (
+        <div className="a-alert a-alert-error" role="alert" style={{ marginBottom: 18 }}><CircleAlert />That page is only for administrators. Ask an administrator if you need access.</div>
+      )}
 
       <div className="a-grid a-grid-4" style={{ marginBottom: 18 }}>
         <Link href="/admin/leads?status=NEW" className="a-card a-kpi warn"><span className="a-kpi-icon"><Inbox /></span><div><strong>{newLeads}</strong><span>New leads to respond to</span></div></Link>
@@ -80,8 +84,9 @@ export default async function Dashboard() {
             <div className="a-card-head"><h2>Quick links</h2></div>
             <div className="a-card-body" style={{ display: 'grid', gap: 8 }}>
               <Link href="/admin/content/services" className="a-btn" style={{ justifyContent: 'flex-start' }}><Layers />Edit services</Link>
-              <Link href="/admin/settings?tab=home" className="a-btn" style={{ justifyContent: 'flex-start' }}><Settings />Edit home page text</Link>
-              <Link href="/admin/settings?tab=general" className="a-btn" style={{ justifyContent: 'flex-start' }}><Settings />Phone, email & address</Link>
+              {isAdmin && <Link href="/admin/settings?tab=home" className="a-btn" style={{ justifyContent: 'flex-start' }}><Settings />Edit home page text</Link>}
+              {isAdmin && <Link href="/admin/settings?tab=general" className="a-btn" style={{ justifyContent: 'flex-start' }}><Settings />Phone, email & address</Link>}
+              <Link href="/admin/content/posts" className="a-btn" style={{ justifyContent: 'flex-start' }}><Newspaper />Blog posts</Link>
             </div>
           </div>
         </div>

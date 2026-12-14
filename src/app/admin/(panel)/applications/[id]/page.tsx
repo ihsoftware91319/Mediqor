@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Mail, Phone, FileDown } from 'lucide-react';
 import { prisma } from '@/lib/db';
+import { requireUser } from '@/lib/auth';
 import { formatDateTime, telHref } from '@/lib/utils';
 import { ActionForm, ConfirmButton } from '@/components/admin/forms';
 import { deleteApplication, updateApplication } from '../../../actions';
@@ -9,7 +10,7 @@ import { deleteApplication, updateApplication } from '../../../actions';
 export const metadata = { title: 'Application' };
 
 export default async function ApplicationPage({ params }: { params: Promise<{ id: string }> }) {
-  const a = await prisma.application.findUnique({ where: { id: (await params).id }, omit: { resumeData: true } });
+  const [a, me] = await Promise.all([prisma.application.findUnique({ where: { id: (await params).id }, omit: { resumeData: true } }), requireUser()]);
   if (!a) notFound();
   return (
     <>
@@ -23,7 +24,7 @@ export default async function ApplicationPage({ params }: { params: Promise<{ id
           {(a.resumeFile || a.resumeName) && <a href={`/api/admin/resume/${a.id}`} target="_blank" rel="noopener" className="a-btn a-btn-primary"><FileDown />Open resume</a>}
           <a href={`mailto:${a.email}`} className="a-btn"><Mail />Email</a>
           <a href={telHref(a.phone)} className="a-btn"><Phone />Call</a>
-          <ConfirmButton action={deleteApplication.bind(null, a.id)} confirmText="Delete this application and the resume file?" />
+          {me.role === 'ADMIN' && <ConfirmButton action={deleteApplication.bind(null, a.id)} confirmText="Delete this application and the resume file?" />}
         </div>
       </div>
       <div className="a-grid a-grid-main">

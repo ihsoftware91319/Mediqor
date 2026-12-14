@@ -82,24 +82,38 @@ export const getCertifications = unstable_cache(
   opts,
 );
 
-export const getPosts = unstable_cache(
-  (take?: number) =>
+/* Scheduled posts: the cache holds every published post, including ones whose
+ * publish date is still ahead, and the date check runs on each request. That
+ * way a scheduled post appears the moment its time comes, instead of whenever
+ * the cached list happens to refresh. Cached dates come back as strings. */
+const isLive = (p: { publishedAt: Date | string | null }) => !p.publishedAt || new Date(p.publishedAt).getTime() <= Date.now();
+
+const getPublishedPosts = unstable_cache(
+  () =>
     prisma.post.findMany({
-      where: { published: true, OR: [{ publishedAt: null }, { publishedAt: { lte: new Date() } }] },
+      where: { published: true },
       orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
-      take,
       select: { id: true, slug: true, title: true, excerpt: true, cover: true, author: true, tags: true, publishedAt: true, createdAt: true, content: true },
     }),
-  key('posts'),
-  // Short cache so scheduled posts appear within a few minutes of their publish time.
-  { tags: [CONTENT_TAG], revalidate: 300 },
+  key('posts-all'),
+  opts,
 );
 
-export const getPost = unstable_cache(
-  (slug: string) => prisma.post.findFirst({ where: { slug, published: true, OR: [{ publishedAt: null }, { publishedAt: { lte: new Date() } }] } }),
-  key('post'),
-  { tags: [CONTENT_TAG], revalidate: 300 },
+export async function getPosts(take?: number) {
+  const live = (await getPublishedPosts()).filter(isLive);
+  return take === undefined ? live : live.slice(0, take);
+}
+
+const getPublishedPost = unstable_cache(
+  (slug: string) => prisma.post.findFirst({ where: { slug, published: true } }),
+  key('post-any'),
+  opts,
 );
+
+export async function getPost(slug: string) {
+  const p = await getPublishedPost(slug);
+  return p && isLive(p) ? p : null;
+}
 
 export const getJobs = unstable_cache(
   () => prisma.job.findMany({ where: { published: true }, orderBy: [{ order: 'asc' }, { createdAt: 'desc' }] }),

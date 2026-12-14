@@ -42,8 +42,8 @@ const groups: { label: string; items: NavItem[] }[] = [
   {
     label: 'Settings',
     items: [
-      { href: '/admin/appearance', label: 'Appearance', Icon: Palette },
-      { href: '/admin/settings', label: 'Site settings', Icon: Settings },
+      { href: '/admin/appearance', label: 'Appearance', Icon: Palette, adminOnly: true },
+      { href: '/admin/settings', label: 'Site settings', Icon: Settings, adminOnly: true },
       { href: '/admin/users', label: 'Users', Icon: UserCog, adminOnly: true },
       { href: '/admin/activity', label: 'Activity log', Icon: History, adminOnly: true },
       { href: '/admin/account', label: 'My account', Icon: KeyRound },

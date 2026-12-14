@@ -1,10 +1,12 @@
 import { getSettings } from '@/lib/data';
+import { requireUser } from '@/lib/auth';
 import ThemeEditor from '@/components/admin/ThemeEditor';
 import { saveTheme } from '../../actions';
 
 export const metadata = { title: 'Appearance' };
 
 export default async function AppearancePage() {
+  await requireUser('ADMIN');
   const { theme } = await getSettings();
   return (
     <>

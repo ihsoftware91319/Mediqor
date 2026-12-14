@@ -3,7 +3,15 @@ import { SESSION_COOKIE, verifySession } from './lib/session';
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  if (pathname === '/admin/login') return NextResponse.next();
+  // Pages that must work while signed out.
+  if (pathname === '/admin/login' || pathname === '/admin/forgot-password' || pathname === '/admin/reset-password') {
+    const res = NextResponse.next();
+    res.headers.set('X-Robots-Tag', 'noindex, nofollow');
+    // The reset link carries a secret token, so never send it on to other sites.
+    res.headers.set('Referrer-Policy', 'no-referrer');
+    res.headers.set('Cache-Control', 'no-store');
+    return res;
+  }
 
   const session = await verifySession(req.cookies.get(SESSION_COOKIE)?.value);
   if (session) {

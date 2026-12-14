@@ -36,7 +36,7 @@ export async function login(_prev: ActionState, formData: FormData): Promise<Act
   // elsewhere cannot lock a real user out. The generous account-wide cap only slows
   // a guessing attack spread across many connections.
   const windowMs = 15 * 60 * 1000;
-  if (!rateLimit(`login:${ip}`, 20, windowMs) || !rateLimit(`login:${ip}:${email}`, 8, windowMs) || !rateLimit(`login-acct:${email}`, 100, windowMs)) {
+  if (!(await rateLimit(`login:${ip}`, 20, windowMs)) || !(await rateLimit(`login:${ip}:${email}`, 8, windowMs)) || !(await rateLimit(`login-acct:${email}`, 100, windowMs))) {
     return { error: 'Too many sign-in attempts. Please wait 15 minutes and try again.' };
   }
   const user = email ? await prisma.user.findUnique({ where: { email } }) : null;
@@ -50,7 +50,7 @@ export async function login(_prev: ActionState, formData: FormData): Promise<Act
   if (user.totpEnabled && user.totpSecret) {
     const code = String(formData.get('code') || '').trim();
     if (!code) return { needCode: true };
-    if (!rateLimit(`2fa:${user.id}`, 6, 15 * 60 * 1000)) return { needCode: true, error: 'Too many attempts. Please wait 15 minutes.' };
+    if (!(await rateLimit(`2fa:${user.id}`, 6, 15 * 60 * 1000))) return { needCode: true, error: 'Too many attempts. Please wait 15 minutes.' };
     const invalid = { needCode: true, error: 'That code is not valid. Enter the current 6-digit code from your authenticator app.' };
     const step = matchTotp(user.totpSecret, code, user.totpLastStep);
     if (step === null) return invalid;
@@ -96,8 +96,11 @@ function readField(f: ResField, fd: FormData, data: Record<string, unknown>) {
       return s || null;
     case 'slug':
       return slugify(s || String(data[f.from || 'title'] || ''));
-    case 'datetime':
-      return s ? new Date(s) : null;
+    case 'datetime': {
+      // The form sends an exact ISO moment worked out in the editor's browser.
+      const d = s ? new Date(s) : null;
+      return d && !Number.isNaN(d.getTime()) ? d : null;
+    }
     default:
       return s;
   }
@@ -179,7 +182,7 @@ export async function togglePublished(resourceKey: string, id: string, published
 /* ------------------------------------------------------------------ */
 
 export async function saveSettings(groupKey: string, _prev: ActionState, fd: FormData): Promise<ActionState> {
-  const me = await requireUser();
+  const me = await requireUser('ADMIN');
   const group = settingGroups.find((g) => g.key === groupKey);
   if (!group) return { error: 'Unknown settings group.' };
 
@@ -211,7 +214,7 @@ export async function saveSettings(groupKey: string, _prev: ActionState, fd: For
 }
 
 export async function saveTheme(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  const me = await requireUser();
+  const me = await requireUser('ADMIN');
   let input: Partial<ThemeSettings>;
   try { input = JSON.parse(String(fd.get('theme') || '{}')); } catch { return { error: 'Could not read the theme.' }; }
   const hex = (v: unknown, d: string) => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v : d);
@@ -261,7 +264,7 @@ export async function setLeadStatus(id: string, status: LeadStatus) {
 }
 
 export async function deleteLead(id: string) {
-  const me = await requireUser();
+  const me = await requireUser('ADMIN');
   await prisma.lead.delete({ where: { id } }).catch(() => {});
   await logActivity(me, 'Deleted lead', 'Lead', id);
   revalidatePath('/admin', 'layout');
@@ -285,7 +288,7 @@ export async function updateApplication(id: string, _prev: ActionState, fd: Form
 }
 
 export async function deleteApplication(id: string) {
-  const me = await requireUser();
+  const me = await requireUser('ADMIN');
   await logActivity(me, 'Deleted application', 'Application', id);
   const app = await prisma.application.findUnique({ where: { id } });
   if (app?.resumeFile) {
@@ -346,6 +349,30 @@ export async function deleteUser(id: string) {
   revalidatePath('/admin/users');
 }
 
+/** Lets an administrator set a new password for someone who is locked out. */
+export async function adminSetPassword(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const me = await requireUser('ADMIN');
+  const id = String(fd.get('userId') || '');
+  const password = String(fd.get('password') || '');
+  const resetTwoFactor = fd.get('resetTwoFactor') === 'on';
+  if (id === me.sub) return { error: 'Change your own password under My account.' };
+  if (password.length < 10) return { error: 'Password must be at least 10 characters.' };
+  const target = await prisma.user.findUnique({ where: { id }, select: { id: true, name: true } });
+  if (!target) return { error: 'Choose a user.' };
+  await prisma.user.update({
+    where: { id },
+    data: {
+      passwordHash: await hashPassword(password),
+      tokenVersion: { increment: 1 },
+      ...(resetTwoFactor ? { totpEnabled: false, totpSecret: null, totpLastStep: null } : {}),
+    },
+  });
+  await prisma.passwordResetToken.deleteMany({ where: { userId: id } });
+  await logActivity(me, 'Set password for user', 'User', id, target.name + (resetTwoFactor ? ' (two-factor turned off)' : ''));
+  revalidatePath('/admin/users');
+  return { ok: true, message: `New password set for ${target.name}. They have been signed out everywhere; share the password with them privately.` };
+}
+
 export async function changePassword(_prev: ActionState, fd: FormData): Promise<ActionState> {
   const me = await requireUser();
   const current = String(fd.get('current') || '');
@@ -356,6 +383,7 @@ export async function changePassword(_prev: ActionState, fd: FormData): Promise<
   if (next.length < 10) return { error: 'New password must be at least 10 characters.' };
   if (next !== confirm) return { error: 'New passwords do not match.' };
   const updated = await prisma.user.update({ where: { id: me.sub }, data: { passwordHash: await hashPassword(next), tokenVersion: { increment: 1 } } });
+  await prisma.passwordResetToken.deleteMany({ where: { userId: me.sub } });
   await startSession(updated);
   await logActivity(me, 'Changed password', 'User', me.sub);
   return { ok: true, message: 'Password changed. You have been signed out on all other devices.' };

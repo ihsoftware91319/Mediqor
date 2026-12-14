@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { getSettings } from '@/lib/data';
+import { requireUser } from '@/lib/auth';
 import { settingGroups, type SettingsMap } from '@/lib/settings-schema';
 import { ActionForm } from '@/components/admin/forms';
 import { ImageField, ListField, MarkdownField, PairsField } from '@/components/admin/fields';
@@ -8,6 +9,7 @@ import { saveSettings } from '../../actions';
 export const metadata = { title: 'Site settings' };
 
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+  await requireUser('ADMIN');
   const tab = (await searchParams).tab;
   const group = settingGroups.find((g) => g.key === tab) || settingGroups[0];
   const all = await getSettings();

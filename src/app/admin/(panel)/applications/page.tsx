@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Download, FileUser, Search } from 'lucide-react';
 import type { ApplicationStatus, Prisma } from '@prisma/client';
+import { requireUser } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { formatDateTime } from '@/lib/utils';
 
@@ -9,7 +10,7 @@ export const metadata = { title: 'Applications' };
 const statuses: ApplicationStatus[] = ['NEW', 'REVIEWING', 'INTERVIEW', 'HIRED', 'REJECTED'];
 
 export default async function ApplicationsPage({ searchParams }: { searchParams: Promise<{ status?: string; q?: string; deleted?: string }> }) {
-  const sp = await searchParams;
+  const [sp, me] = await Promise.all([searchParams, requireUser()]);
   const status = statuses.includes(sp.status as ApplicationStatus) ? (sp.status as ApplicationStatus) : undefined;
   const q = (sp.q || '').trim();
   const where: Prisma.ApplicationWhereInput = {
@@ -27,7 +28,7 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
     <>
       <div className="a-head">
         <div><h1>Job applications</h1><p>Applications submitted through the Careers page. Resumes are stored privately.</p></div>
-        <a href="/api/admin/export?type=applications" className="a-btn"><Download />Export CSV</a>
+        {me.role === 'ADMIN' && <a href="/api/admin/export?type=applications" className="a-btn"><Download />Export CSV</a>}
       </div>
       {sp.deleted && <div className="a-alert a-alert-ok" style={{ marginBottom: 16 }}>Application deleted.</div>}
       <div className="a-card">
