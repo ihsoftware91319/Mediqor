@@ -33,13 +33,13 @@ export default async function JobPage({ params }: Props) {
 
   return (
     <>
-      <PageHero crumbs={[{ label: 'Careers', href: '/careers' }, { label: j.title }]} title={j.title} width="detail" text={j.summary}>
+      <PageHero crumbs={[{ label: 'Careers', href: '/careers' }, { label: j.title }]} title={j.title} text={j.summary}>
         <div className="job-tags" style={{ marginBottom: 18 }}>
           <span><Briefcase />{j.department}</span><span><MapPin />{j.location}</span><span><Clock />{j.type}</span>
         </div>
       </PageHero>
       <section className="section">
-        <div className="container container--detail detail-grid">
+        <div className="container detail-grid">
           <article><Prose md={j.description} /></article>
           <aside className="aside-card" style={{ background: '#fff' }}>
             <h3>Apply for this position</h3>
