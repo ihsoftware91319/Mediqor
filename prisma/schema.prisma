@@ -45,6 +45,7 @@ model User {
   tokenVersion Int      @default(0)
   leads        Lead[]
   activities   ActivityLog[]
+  resetTokens  PasswordResetToken[]
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 }
@@ -288,4 +289,28 @@ model ActivityLog {
   createdAt DateTime @default(now())
 
   @@index([createdAt])
+}
+
+/// One-time links for the "Forgot password?" flow. Only a SHA-256 hash of the
+/// token is stored, so a database leak cannot be used to reset passwords.
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+/// Shared rate-limit counters. Kept in the database so limits hold across all
+/// server instances (each Vercel function has its own memory).
+model RateLimit {
+  key   String   @id
+  count Int
+  reset DateTime
+
+  @@index([reset])
 }

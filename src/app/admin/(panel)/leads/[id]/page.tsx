@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Mail, Phone } from 'lucide-react';
 import { prisma } from '@/lib/db';
+import { requireUser } from '@/lib/auth';
 import { formatDateTime, telHref } from '@/lib/utils';
 import { ActionForm, ConfirmButton } from '@/components/admin/forms';
 import { deleteLead, updateLead } from '../../../actions';
@@ -9,9 +10,10 @@ import { deleteLead, updateLead } from '../../../actions';
 export const metadata = { title: 'Lead' };
 
 export default async function LeadPage({ params }: { params: Promise<{ id: string }> }) {
-  const [lead, users] = await Promise.all([
+  const [lead, users, me] = await Promise.all([
     prisma.lead.findUnique({ where: { id: (await params).id } }),
     prisma.user.findMany({ select: { id: true, name: true }, orderBy: { name: 'asc' } }),
+    requireUser(),
   ]);
   if (!lead) notFound();
   const rows: Array<[string, string]> = [
@@ -36,7 +38,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <a href={`mailto:${lead.email}`} className="a-btn"><Mail />Email</a>
           {lead.phone && <a href={telHref(lead.phone)} className="a-btn"><Phone />Call</a>}
-          <ConfirmButton action={deleteLead.bind(null, lead.id)} confirmText="Delete this lead permanently?" />
+          {me.role === 'ADMIN' && <ConfirmButton action={deleteLead.bind(null, lead.id)} confirmText="Delete this lead permanently?" />}
         </div>
       </div>
       <div className="a-grid a-grid-main">

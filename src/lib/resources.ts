@@ -113,7 +113,7 @@ export const resources: Resource[] = [
       { name: 'cover', label: 'Cover image', type: 'image', help: '1600×900 px recommended.' },
       { name: 'author', label: 'Author', type: 'text' },
       { name: 'tags', label: 'Tags (one per line)', type: 'tags' },
-      { name: 'publishedAt', label: 'Publish date', type: 'datetime', help: 'Leave empty to use the time you publish.' },
+      { name: 'publishedAt', label: 'Publish date', type: 'datetime', help: 'Leave empty to use the time you publish. Pick a future date and time to schedule the post; it goes live at that moment in your time zone.' },
       { name: 'published', label: 'Published', type: 'boolean' },
       ...seo,
     ],

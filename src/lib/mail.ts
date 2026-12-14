@@ -47,3 +47,27 @@ export async function autoReply(to: string, subject: string, body: string, signa
     console.error('[mail] auto-reply failed:', (err as Error).message);
   }
 }
+
+/** True when an SMTP server is configured, so emails can be sent at all. */
+export const mailReady = smtpReady;
+
+/** Sends a password-reset link to an admin user. Returns false if sending failed. */
+export async function sendPasswordReset(to: string, name: string, link: string, siteName: string, minutes: number): Promise<boolean> {
+  if (!smtpReady()) return false;
+  const text =
+    `Hi ${name},\n\nSomeone (hopefully you) asked to reset the password for your ${siteName} admin account.\n\n` +
+    `Open this link to choose a new password. It works once and expires in ${minutes} minutes:\n${link}\n\n` +
+    `If you did not ask for this, you can ignore this email. Your password will not change.`;
+  const html =
+    `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#1f2937">` +
+    `<p>Hi ${esc(name)},</p><p>Someone (hopefully you) asked to reset the password for your ${esc(siteName)} admin account.</p>` +
+    `<p><a href="${esc(link)}" style="display:inline-block;background:#0f766e;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">Choose a new password</a></p>` +
+    `<p style="color:#64748b;font-size:13px">The link works once and expires in ${minutes} minutes. If you did not ask for this, ignore this email and your password will not change.</p></div>`;
+  try {
+    await transport().sendMail({ from: process.env.SMTP_FROM || process.env.SMTP_USER, to, subject: `Reset your ${siteName} admin password`, text, html });
+    return true;
+  } catch (err) {
+    console.error('[mail] password reset failed:', (err as Error).message);
+    return false;
+  }
+}

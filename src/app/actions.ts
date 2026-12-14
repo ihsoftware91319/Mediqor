@@ -42,8 +42,8 @@ function firstName(name: string): string {
  * to send our email to someone else. Limit each address to one reply a day, and
  * cap the total, so the site cannot be used to flood a mailbox.
  */
-function mayAutoReply(email: string): boolean {
-  return rateLimit(`autoreply:${email.toLowerCase()}`, 1, 24 * 60 * 60 * 1000) && rateLimit('autoreply:all', 100, 60 * 60 * 1000);
+async function mayAutoReply(email: string): Promise<boolean> {
+  return (await rateLimit(`autoreply:${email.toLowerCase()}`, 1, 24 * 60 * 60 * 1000)) && (await rateLimit('autoreply:all', 100, 60 * 60 * 1000));
 }
 
 function fieldErrors(err: z.ZodError) {
@@ -60,7 +60,7 @@ export async function submitLead(_prev: FormState, formData: FormData): Promise<
   if (formData.get('website')) return { ok: true, message: 'Thank you! We will be in touch shortly.' };
 
   const ip = await clientIp();
-  if (!rateLimit(`lead:${ip}`, 5, 10 * 60 * 1000)) {
+  if (!await rateLimit(`lead:${ip}`, 5, 10 * 60 * 1000)) {
     return { ok: false, message: 'Too many requests. Please wait a few minutes or call us directly.' };
   }
 
@@ -78,7 +78,7 @@ export async function submitLead(_prev: FormState, formData: FormData): Promise<
   const label = d.type === 'audit' ? 'Free audit request' : d.type === 'meeting' ? 'Meeting request' : 'New enquiry';
   const { notifications: n, general: g } = await getSettings();
   const first = firstName(d.name);
-  const replyAllowed = mayAutoReply(d.email);
+  const replyAllowed = await mayAutoReply(d.email);
   // Emails are sent after the response, so the visitor is not kept waiting. `after`
   // keeps serverless functions (Vercel) alive until they finish, unlike a bare promise.
   after(async () => {
@@ -118,7 +118,7 @@ export async function submitApplication(_prev: FormState, formData: FormData): P
   if (formData.get('website')) return { ok: true, message: 'Thank you for applying!' };
 
   const ip = await clientIp();
-  if (!rateLimit(`apply:${ip}`, 4, 30 * 60 * 1000)) {
+  if (!await rateLimit(`apply:${ip}`, 4, 30 * 60 * 1000)) {
     return { ok: false, message: 'Too many applications from your connection. Please try again later.' };
   }
 
@@ -161,7 +161,7 @@ export async function submitApplication(_prev: FormState, formData: FormData): P
   const { notifications: n, general: g } = await getSettings();
   const first = firstName(d.name);
   const position = job?.title ?? 'General application';
-  const replyAllowed = mayAutoReply(d.email);
+  const replyAllowed = await mayAutoReply(d.email);
   after(async () => {
     await notify(`New job application: ${d.name} – ${position}`, {
       Name: d.name, Email: d.email, Phone: d.phone, LinkedIn: d.linkedin, Position: position,

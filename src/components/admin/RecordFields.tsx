@@ -1,12 +1,7 @@
 import type { Resource } from '@/lib/resources';
+import { isoDate } from '@/lib/utils';
 import { IconField, ImageField, MarkdownField, SlugField } from './fields';
-
-function toLocalInput(d: unknown): string {
-  if (!d) return '';
-  const date = new Date(d as string);
-  const off = date.getTimezoneOffset();
-  return new Date(date.getTime() - off * 60000).toISOString().slice(0, 16);
-}
+import DateTimeField from './DateTimeField';
 
 /** Renders the edit form fields for any resource. */
 export default function RecordFields({ res, record }: { res: Resource; record: Record<string, unknown> | null }) {
@@ -57,7 +52,7 @@ export default function RecordFields({ res, record }: { res: Resource; record: R
             control = <SlugField id={id} name={f.name} from={f.from || 'title'} defaultValue={(v(f.name) as string) || ''} />;
             break;
           case 'datetime':
-            control = <input id={id} name={f.name} type="datetime-local" defaultValue={toLocalInput(v(f.name))} style={{ maxWidth: 260 }} />;
+            control = <DateTimeField id={id} name={f.name} value={isoDate(v(f.name) as Date | string | null) || ''} />;
             break;
           case 'url':
             control = <input id={id} name={f.name} type="url" defaultValue={(v(f.name) as string) || ''} placeholder="https://" />;

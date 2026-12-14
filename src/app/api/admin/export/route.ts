@@ -14,7 +14,10 @@ function csv(rows: Array<Record<string, unknown>>): string {
 }
 
 export async function GET(req: Request) {
-  if (!(await getSession())) return new Response('Unauthorized', { status: 401 });
+  const me = await getSession();
+  if (!me) return new Response('Unauthorized', { status: 401 });
+  // Exports hold every lead's and applicant's personal details, so only administrators may download them.
+  if (me.role !== 'ADMIN') return new Response('Forbidden', { status: 403 });
   const type = new URL(req.url).searchParams.get('type');
   let rows: Array<Record<string, unknown>>;
   if (type === 'applications') {

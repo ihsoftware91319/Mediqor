@@ -45,7 +45,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: SP }) 
     <>
       <div className="a-head">
         <div><h1>Leads & enquiries</h1><p>Every contact form, audit request and meeting request from the website.</p></div>
-        <a href="/api/admin/export?type=leads" className="a-btn"><Download />Export CSV</a>
+        {me.role === 'ADMIN' && <a href="/api/admin/export?type=leads" className="a-btn"><Download />Export CSV</a>}
       </div>
       {sp.deleted && <div className="a-alert a-alert-ok" style={{ marginBottom: 16 }}>Lead deleted.</div>}
       <div className="a-card">
