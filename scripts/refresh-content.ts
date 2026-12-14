@@ -8,12 +8,14 @@
  *   - prints what it would change unless you pass --apply
  *   - only overwrites text that still matches the old demo copy
  *   - only fills case-study covers that are empty
+ *   - fills empty service images, blog covers and the hero / about photos once;
+ *     after that, an image you clear in the admin stays cleared
  *
  * Usage:
  *   npx tsx scripts/refresh-content.ts            # preview
  *   npx tsx scripts/refresh-content.ts --apply    # write
  */
-import { PrismaClient } from '@prisma/client';
+import { Prisma, PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
 const APPLY = process.argv.includes('--apply');
@@ -115,8 +117,62 @@ async function main() {
     changed++;
   }
 
+  changed += await fillImagesOnce();
+
   console.log(`\n${changed} row(s) ${APPLY ? 'updated' : 'would be updated'}.`);
   if (!APPLY) console.log('Run again with --apply to write them.');
+}
+
+/* Starter photos (2026-12). Files live in public/images, so they ship with the code. */
+const IMAGES_STEP = 'images-2026-12';
+const serviceImageSlugs = [
+  'medical-billing', 'revenue-cycle-management', 'medical-coding', 'accounts-receivable-management',
+  'denial-management', 'credentialing-and-enrollment', 'eligibility-and-prior-authorization',
+  'patient-billing-and-support', 'medical-transcription', 'practice-management',
+  'compliance-and-audits', 'reporting-and-analytics',
+];
+const postCoverSlugs = ['top-reasons-medical-claims-get-denied', 'in-house-vs-outsourced-medical-billing', 'key-revenue-cycle-kpis'];
+const settingImages: Array<{ section: string; field: string; url: string }> = [
+  { section: 'home', field: 'heroImage', url: '/images/home/hero-team.webp' },
+  { section: 'about', field: 'ceoPhoto', url: '/images/about/team-note.webp' },
+];
+
+async function fillImagesOnce(): Promise<number> {
+  const marker = await prisma.setting.findUnique({ where: { key: 'contentRefresh' } });
+  const done = (marker?.value as { steps?: string[] } | null)?.steps ?? [];
+  if (done.includes(IMAGES_STEP)) {
+    console.log('skip   starter images (already applied once)');
+    return 0;
+  }
+  let changed = 0;
+  for (const slug of serviceImageSlugs) {
+    const row = await prisma.service.findUnique({ where: { slug } });
+    if (!row || row.image) continue;
+    if (APPLY) await prisma.service.update({ where: { slug }, data: { image: `/images/services/${slug}.webp` } });
+    console.log(`update service ${slug} (image)`);
+    changed++;
+  }
+  for (const slug of postCoverSlugs) {
+    const row = await prisma.post.findUnique({ where: { slug } });
+    if (!row || row.cover) continue;
+    if (APPLY) await prisma.post.update({ where: { slug }, data: { cover: `/images/blog/${slug}.webp` } });
+    console.log(`update post ${slug} (cover)`);
+    changed++;
+  }
+  // Settings fall back to defaults when a field is missing, so only a saved empty value needs filling.
+  for (const s of settingImages) {
+    const row = await prisma.setting.findUnique({ where: { key: s.section } });
+    const value = row?.value as Record<string, unknown> | undefined;
+    if (!value || value[s.field] !== '') continue;
+    if (APPLY) await prisma.setting.update({ where: { key: s.section }, data: { value: { ...value, [s.field]: s.url } as Prisma.InputJsonObject } });
+    console.log(`update setting ${s.section}.${s.field}`);
+    changed++;
+  }
+  if (APPLY) {
+    const value = { steps: [...done, IMAGES_STEP] };
+    await prisma.setting.upsert({ where: { key: 'contentRefresh' }, create: { key: 'contentRefresh', value }, update: { value } });
+  }
+  return changed;
 }
 
 main()
